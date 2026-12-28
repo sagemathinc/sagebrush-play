@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>The way home</title>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="geo.js">
+<link rel="modulepreload" href="draw.js">
+<canvas id="world" aria-label="Rooms without walls, seen from inside. Hold to walk, slide to steer. With a keyboard: arrow keys, space to walk."></canvas>
+<div id="finger" aria-hidden="true"></div>
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/><path class="on" d="M15 9a4.2 4.2 0 0 1 0 6M17.4 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button>
+<main id="panel">
+  <p id="say" aria-live="polite">Hold to walk. Slide to steer.</p>
+  <div id="row">
+    <div id="bend" role="slider" tabindex="0" aria-label="Rooms around every beam" aria-valuemin="3" aria-valuemax="7" aria-valuenow="5"><canvas id="fan"></canvas></div>
+    <button id="home" aria-label="Hold: the thread draws you home"><svg viewBox="0 0 24 24"><path d="M12 21v-7M12 17l-3-2.4M12 14.8a5.6 5.6 0 1 1 0-11.2 5.6 5.6 0 0 1 0 11.2z"/></svg><span id="far"></span></button>
+  </div>
+</main>
+<script type="module" src="main.js"></script>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>Cassini · Pull the pearls</title>
+<link rel="modulepreload" href="glass.js">
+<link rel="modulepreload" href="count.js">
+<link rel="modulepreload" href="../engine.js">
+<style>
+* {box-sizing:border-box}
+html {background:#070813;color:#fffbf3;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+body {margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#pearls {display:block;position:absolute;inset:0;touch-action:none}
+canvas {cursor:grab;width:100%;height:100%}
+canvas:active {cursor:grabbing}
+#pearls {pointer-events:none}
+.ring {pointer-events:none;position:absolute;margin:-30px;width:60px;height:60px;border-radius:50%;border:1px solid #ffe1aa;box-shadow:0 0 11px #ffe1aa88,inset 0 0 30px #ffeedeaa}
+.pearl {position:absolute;left:-24px;top:-24px;width:48px;height:48px;border:0;background:none;pointer-events:auto;cursor:grab}
+.pearl:active {cursor:grabbing}
+.pearl::before,.pearl::after {content:'';position:absolute;border-radius:50%;inset:15px;background:radial-gradient(circle at 32% 22%,#fff 0%,#fffae1 35%,#f7c28b 65%,#bc764f 76%,#ffffef 100%);box-shadow:0 0 0 1px #fffff4,0 0 14px 2px #ffd299aa,0 0 28px 5px #ffae6e66,0 2px 3px 1px #100c1988}
+.pearl::after {background:none;box-shadow:none;inset:7px;border:1px solid #fff6dba3;transition:transform .32s,opacity .32s}
+.pearl.active::after {transform:scale(1.6);opacity:.75}
+@keyframes breathe {0%,70%,100% {transform:scale(1)} 40% {transform:scale(1.23)}}
+@media (prefers-reduced-motion:no-preference) {body.invite .pearl::after {animation:breathe 3s infinite ease-in-out}body.invite .pearl:nth-child(2)::after {animation-delay:.24s}body.invite .pearl:nth-child(3)::after {animation-delay:.48s}}
+header,footer {position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;align-items:center;gap:10px;pointer-events:none}
+header {top:calc(24px + env(safe-area-inset-top))}
+footer {bottom:calc(35px + env(safe-area-inset-bottom))}
+h1,h2,output {font:normal 37px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.04em;margin:0}
+h1 {margin-right:auto}
+h1 small {display:block;margin-top:7px;font:italic 18px/1 Georgia,'Times New Roman',serif;color:#ffdeb9;letter-spacing:.015em}
+button {position:relative;border:1px solid #fff3e52e;color:inherit;background:#f0f3ff09;border-radius:50%;width:46px;height:46px;display:grid;place-content:center;cursor:pointer;pointer-events:auto;padding:0}
+button:active {background:#f0f3ff26}
+button:focus-visible {outline:2px solid #ffedbb;outline-offset:3px}
+svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+#info {font:italic 23px/1 Georgia,'Times New Roman',serif}
+#sound[aria-pressed=true] #slash {display:none}
+#sound[aria-pressed=true] {color:#ffdaa9}
+footer div {margin-right:auto}
+output {font-size:32px}
+#hint {color:#c0c3d6;font-size:14px;margin:6px 0 0}
+dialog {background:#111324f7;color:inherit;margin:auto;border:1px solid #ffffff2a;border-radius:27px;padding:30px;width:min(390px,92vw);max-height:85dvh;overflow-y:auto;touch-action:pan-y}
+dialog::backdrop {background:#040514b3}
+dialog h2 {font-size:31px}
+dialog p {margin:18px 0 0;font-size:15px;line-height:1.55;color:#d5d6e7}
+#close {position:absolute;top:22px;right:20px}
+.equation {color:#ffdfa8;text-align:center;font:italic 29px/1.3 Georgia,'Times New Roman',serif}
+sub {font-size:60%}
+#method {font-size:13px;border-top:1px solid #ffffff26;padding-top:16px}
+#unavailable {position:absolute;top:36%;padding:0 32px}
+@media(max-height:580px) {header,footer {left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}header {top:calc(12px + env(safe-area-inset-top))}footer {bottom:calc(12px + env(safe-area-inset-bottom))}h1,output {font-size:26px}#hint {margin:1px 0 0;font-size:12px}}
+@media(max-width:360px) {header,footer {left:16px;right:16px} #hint {font-size:13px}}
+</style>
+</head>
+<body class="invite">
+<canvas aria-hidden="true"></canvas>
+<div id="pearls">
+<button class="pearl" aria-label="Move first pearl with arrow keys"></button>
+<button class="pearl" aria-label="Move second pearl with arrow keys"></button>
+<button class="pearl" aria-label="Move third pearl with arrow keys"></button>
+</div>
+<header>
+<h1>Cassini<small>d<sub>1</sub> · d<sub>2</sub> · d<sub>3</sub> = 1</small></h1>
+<button id="sound" aria-label="Sound" aria-pressed="false">
+<svg viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-15v18m5-15v12m5-8v4"/><path id="slash" d="M2 2l20 20" stroke-width="2"/></svg>
+</button>
+<button id="info" aria-label="How the surface works">i</button>
+</header>
+<footer>
+<div><output>One drop</output><p id="hint">Pull the pearls apart</p></div>
+<button id="reset" aria-label="Reset the pearls"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</footer>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+<h2 id="about">The surface</h2>
+<p>Each pearl is a focus. Pick any point on the skin of a drop and multiply its distances to the three pearls.</p>
+<p class="equation">d<sub>1</sub> · d<sub>2</sub> · d<sub>3</sub> = 1</p>
+<p>Pull out one pearl. The skin narrows to a point, then splits. Bring the pearls close again and the drops fuse.</p>
+<p id="method">The picture is a numerical approximation. An ≈ before the count means the exact calculation is still loading.</p>
+</dialog>
+<p id="unavailable" hidden>To play, open this page in a browser with WebGL 2 enabled.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

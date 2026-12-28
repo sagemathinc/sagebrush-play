@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>π à l’orange</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+ <header>
+ <button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 28 28"><path d="M4 11h4l6-5v16l-6-5H4z"/><path class="on" d="M18 10q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m18 11 6 6m0-6-6 6"/></svg></button>
+ <h1>π à l’orange</h1>
+ <button id="why" aria-label="How the proof works"><span>?</span></button>
+ </header>
+ <section id="stage">
+  <canvas id="botany" aria-hidden="true"></canvas><canvas id="fruit" aria-hidden="true"></canvas>
+  <div id="sweep" role="slider" aria-label="Unroll the orange" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
+ </section>
+ <footer>
+ <div id="scrub">
+ <button id="round" aria-label="Roll up"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13"/><path d="M17 4v26M4 17h26M8 8l18 18M8 26 26 8"/></svg></button>
+ <div id="rail">
+ <div id="ball"><svg viewBox="0 0 28 28"><path d="m10 9-5 5 5 5m8-10 5 5-5 5"/></svg></div>
+ </div>
+ <button id="flat" aria-label="Unroll"><svg viewBox="0 0 40 34"><path d="M3 23 8 11h30l-5 12zM8 11l5 12 5-12 5 12 5-12 5 12"/></svg></button>
+ </div>
+ <div class="quantity">
+ <button id="less" aria-label="Halve the slice count"><svg viewBox="0 0 28 28"><path d="M7 14h14"/></svg></button>
+ <div id="count" aria-live="polite">8 slices</div>
+ <button id="more" aria-label="Double the slice count"><svg viewBox="0 0 28 28"><path d="M7 14h14M14 7v14"/></svg></button>
+ </div>
+ <button id="bounds" aria-label="See how the bounds work">
+  <span id="low"></span><span class="relation"> &lt; </span><i>π</i><span class="relation"> &lt; </span><span id="high"></span>
+ </button>
+ <p id="caption">Drag to unroll</p>
+ </footer>
+</main>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 28 28"><path d="M7 7l14 14M7 21 21 7"/></svg></button>
+<h2 id="about">Why π?</h2>
+<p>Imagine an orange of radius 1. Cut it into equal wedges. The top half of the peel is π long. So is the bottom.</p>
+<svg class="figure" viewBox="0 0 290 90" aria-hidden="true">
+ <g fill="#ff9726" stroke="#fff8e8" stroke-width="1.3" id="drawing"></g>
+ <g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M57 16h176m-176-3v6m176-6v6M250 32v55m-3-55h6m-6 55h6"/></g>
+ <g font-size="20" font-style="italic" fill="currentColor"><text x="121" y="12">→ π</text><text x="252" y="65">→ 1</text></g>
+</svg>
+<p>Unroll the two halves and fit them together. The straight base connects the ends of each bottom arc by a chord. With ever finer cuts, the scallops flatten and the ends straighten. In the limit the same fruit fills a rectangle of width π and height 1.</p>
+<h3>How tight is the fit?</h3>
+<svg class="wedges" viewBox="0 0 280 93" aria-hidden="true">
+<path fill="#ffbf61" d="M64 87 21 21A79 79 0 0 1 107 21Z M216 87 173 21A79 79 0 0 1 259 21Z"/>
+<path fill="#df591e" d="M64 87 21 21H107Z"/>
+<path fill="#145842" fill-opacity=".18" stroke="#145842" stroke-width="2" d="M216 87 165 8H267Z"/>
+</svg>
+<p>In each slice, join the ends of the peel to get a smaller triangle. Draw a tangent at the middle of the peel for a larger one. Together, the smaller triangles give the lower bound on area and the larger ones give the upper bound.</p>
+<p>For <i>n</i> slices, write <i>α</i> for half a slice angle. The triangle areas give</p>
+<div class="equation"><b>n sin α cos α</b> &lt; π &lt; <strong>n tan α</strong></div>
+<p>Doubling the slices halves α. We use half-angle identities and integer square roots to enclose both bounds, rounding the numbers outward.</p>
+</dialog>
+<script type="module" src="main.js"></script>

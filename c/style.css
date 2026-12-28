@@ -1,0 +1,55 @@
+:root{color-scheme:light;--green:#134e39;--cream:#fff8e8;--red:#ba410e;color:var(--green);font-family:Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;overflow:hidden;background:#fff4d9;touch-action:none;overscroll-behavior:none}
+body:before,body:after{position:fixed;inset:0;content:"";pointer-events:none}
+body:before{background:linear-gradient(118deg,#ffde9022 2%,#fff9e8 40%,#fff4d9 71%,#ecd6a7)}
+body:after{background:url('thread.svg') repeat}
+main{position:relative;z-index:1;width:100%;height:100vh;height:100dvh;padding:max(env(safe-area-inset-top),2vh) max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),2vh) max(env(safe-area-inset-left),12px);display:grid;grid-template-rows:14% 1fr min(32%,280px);grid-template-columns:100%;margin:auto;max-width:640px}
+header,footer,#stage{position:relative;z-index:1}
+header,footer,#scrub,.quantity,#bounds{display:flex;align-items:center;justify-content:center}
+header{justify-content:space-between;max-width:470px;margin:auto;width:100%}
+h1,h2{font-weight:400;font-size:clamp(28px,min(12vw,6.5vh),67px);letter-spacing:-.05em;font-style:italic;margin:0;line-height:1.1}
+button{border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;font:inherit;touch-action:manipulation}
+button svg,#ball svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.25}
+#why span{border:1.5px solid currentColor;display:grid;place-content:center;border-radius:50%;width:23px;height:23px;font-size:18px;font-weight:bold}
+[aria-pressed="false"] .on,[aria-pressed="true"] .off{display:none}
+#stage{min-height:0;min-width:0;z-index:0}
+#stage canvas{position:absolute;pointer-events:none}
+
+#sweep{position:absolute;inset:0;touch-action:none;cursor:grab}
+#sweep:active,#scrub:active{cursor:grabbing}
+footer{flex-direction:column;justify-content:space-evenly;gap:1vh;max-height:290px;margin:auto;width:100%;height:100%}
+#scrub{width:min(95%,400px);height:52px;touch-action:none;cursor:grab}
+#scrub button svg{width:35px;height:35px}
+#scrub #flat svg{width:39px}
+#rail{height:4px;flex:1;background:#c8c8a3;border-radius:3px;position:relative;margin:0 31px}
+#ball{position:absolute;background:var(--green);width:48px;height:48px;display:grid;place-content:center;color:var(--cream);border-radius:50%;transform:translate(-50%,-50%);top:50%;box-shadow:0 3px 0 #0b3121,0 6px 10px #512c062e}
+#ball svg{width:31px;height:31px}
+.quantity{gap:12px}
+.quantity button{background:#fff8e897;border-radius:50%;box-shadow:inset 0 0 0 1px #16462d48,0 2px 2px #70330e0b}
+#count{font-size:24px;width:106px;text-align:center;letter-spacing:-.025em}
+#bounds{font-size:clamp(18px,7.6vw,38px);letter-spacing:-.03em;line-height:1;min-height:48px;gap:.25em;font-variant-numeric:tabular-nums}
+#low,b{color:var(--red)}
+#bounds i{font-size:1.25em}
+.relation{font-size:.7em;opacity:.6}
+#caption{font:600 11px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;margin:0;text-align:center}
+dialog{max-width:390px;width:94%;max-height:88%;border:0;border-radius:26px;padding:27px 26px 20px;background:var(--cream);color:var(--green);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+dialog::backdrop{background:#10261387}
+dialog h2{font-size:39px}
+dialog h3{font-weight:400;font-size:24px;font-style:italic;margin:1em 0 .7em}
+dialog p{font-size:17px;line-height:1.38}
+#close{position:absolute;top:12px;right:12px}
+.figure,.wedges{display:block;width:100%;overflow:visible}
+.equation{text-align:center;font-size:clamp(16px,5vw,20px)}
+@media(max-height:670px) and (orientation:portrait){
+main{grid-template-rows:12% 1fr 200px}footer{gap:2px}
+}
+@media(orientation:landscape) and (min-aspect-ratio:6/5){
+main{max-width:1180px;grid-template-columns:56% 44%;grid-template-rows:24% 1fr}
+#stage{grid-area:1/1/3/2}
+header{grid-area:1/2/2/3}h1{font-size:min(5.3vw,10vh)}
+footer{grid-area:2/2/3/3;gap:2px}
+#bounds{font-size:clamp(18px,3.4vw,38px)}
+}
