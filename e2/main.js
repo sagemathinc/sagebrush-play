@@ -19,14 +19,14 @@ const mul = (p, k) => [p[0] * k, p[1] * k], dist = (a, b) => Math.hypot(a[0] - b
 const quant = (p) => p.map((x) => Math.round(x * K.GRID) / K.GRID);
 
 function begin(n) {
-  Object.assign(S, { n, home: K.homesOf(n), posts: K.postsOf(n), z: K.homesOf(n), places: K.same(n), u: [0, 0], aim: [0, 0], show: null, path: [[0, 0]], trail: [K.homesOf(n)], done: null, live: [], loops: [], stack: [], mode: "play", run: null, queue: [], hit: null, note: "", order: 1, keyed: 0, serial: (S.serial ?? 0) + 1 });
+  Object.assign(S, { n, home: K.homesOf(n), posts: K.postsOf(n), z: K.homesOf(n), places: K.same(n), u: [0, 0], aim: [0, 0], aims: [], show: null, path: [[0, 0]], trail: [K.homesOf(n)], done: null, live: [], loops: [], stack: [], mode: "play", run: null, queue: [], hit: null, note: "", order: 1, keyed: 0, serial: (S.serial ?? 0) + 1 });
   grab = null;
   for (const k of [2, 3, 5]) $("#n" + k).setAttribute("aria-pressed", String(k === n));
   F.setFormula($("#poly"), F.poly(n, `<mrow class="c">${F.par(F.NUMBER)}</mrow>`), F.O("="), F.N(0));
   const values = S.home.map((_, i) => `<span><b style="background:${HUES[i]}"></b><em>${M(n === 2 ? F.N(1) + F.O(i ? "+" : "−") + F.radical(2) + F.O("=") : "", F.NUMBER)}</em></span>`);
-  $("#roots").innerHTML = values.join("");
+  F.html($("#roots"), values.join(""));
   $("#eq").className = "deg" + n;
-  $("#rad").innerHTML = M(F.radical(n), F.O("="), F.NUMBER) + "<small>continued along the path</small>";
+  F.html($("#rad"), M(F.radical(n), F.O("="), F.NUMBER) + "<small>continued along the path</small>");
   S.boxes = { c: $("#poly .num"), z: [...document.querySelectorAll("#roots .num")], r: $("#rad .num") };
   $("#spots").replaceChildren(...S.posts.map((_, k) => { const b = document.createElement("button"); b.setAttribute("aria-label", `Loop round the branch point c = ${label(k)}`); b.addEventListener("click", (e) => { if (!e.detail) round(k + 1); }); return b; }));
   words(); layout();
@@ -156,20 +156,25 @@ function running(dt) {
 }
 
 // ---- the engine: each loop is proved, then the group of all loops so far is listed
-async function prove(l) {
-  const me = S.serial;
-  if (!sb) return;
+// (one after the other, so that each group is that of all loops proved until then)
+let line = Promise.resolve();
+const prove = (l) => { const me = S.serial; return line = line.then(() => settle(l, me)); };
+async function settle(l, me) {
+  if (!sb || me !== S.serial || l.ok !== undefined) return;
   try {
     const r = await sb.compute("walk(n, p)", { vars: { n: S.n, p: l.path.flatMap((q) => q.map((x) => Math.round(x * K.GRID))) }, limit: 60000 });
     if (me !== S.serial) return;
-    l.ok = !!r && String(r.to) === String(l.perm); l.steps = r?.steps;
-    if (l.ok) { const k = await sb.compute("group(n, g)", { vars: { n: S.n, g: S.loops.filter((x) => x.ok).map((x) => x.perm) } }); if (me !== S.serial) return; S.order = k; }
+    const ok = !!r && String(r.to) === String(l.perm);
+    // (both answers are taken over together, so that the group shown always belongs to the loops shown)
+    const k = ok ? await sb.compute("group(n, g)", { vars: { n: S.n, g: [...S.loops.filter((x) => x.ok), l].map((x) => x.perm) } }) : S.order;
+    if (me !== S.serial) return;
+    l.steps = r && +F.num(r.steps); S.order = +F.num(k); l.ok = ok;
   } catch { l.ok = false; }
   if (me === S.serial) words();
 }
 
 // ---- in words
-const say = (el, html) => { if (el.said !== html) { el.said = html; el.innerHTML = F.tidy(html); } };
+const say = (el, text) => { if (el.said !== text) { el.said = text; F.html(el, text); } };
 const TIMES = ["", "once", "twice", "three times", "four times", "five times"];
 function head() {
   const r = S.run, l = S.loops.at(-1), k = S.loops.length + 1;
@@ -183,12 +188,12 @@ function explain(l) {
   if (l.of) {
     if (one) return n === 3 && l.level > 1 ? `Everything came back. Commutators in ${M(F.Sym(3))} lie in ${M(F.Alt(3))}, which is abelian, so commutators of commutators always do this. Radicals nested 2 deep are enough.`
       : `Everything came back: the permutations of ${M(F.loop(l.of[0].k))} and ${M(F.loop(l.of[1].k))} commute. Take loops round other branch points.`;
-    const moved = l.perm.filter((x, i) => x !== i).length, stay = `${moved === n ? "The" : moved} roots did not${l.ok ? ": so no such formula gives a root." : "."}`;
+    const moved = l.perm.filter((x, i) => x !== i).length, stay = `${moved === n ? "The" : F.num(moved)} roots did not${l.ok ? ": so no such formula gives a root." : "."}`;
     if (l.level === 1) return `${rad} came back to its value, as every formula without nested radicals does. ${stay}`;
-    return `Formulas with radicals nested at most ${l.level} deep come back. ${stay}${l.ok ? ` The same at every depth: ${M(F.O("["), F.Alt(5), F.O(","), F.Alt(5), F.O("]"), F.O("="), F.Alt(5))}.` : ""}`;
+    return `Formulas with radicals nested at most ${F.num(l.level)} deep come back. ${stay}${l.ok ? ` The same at every depth: ${M(F.O("["), F.Alt(5), F.O(","), F.Alt(5), F.O("]"), F.O("="), F.Alt(5))}.` : ""}`;
   }
   if (n === 2) {
-    const k = Math.abs(K.turns(2, l.live)[0]), how = TIMES[k] ?? `${k} times`;
+    const k = Math.abs(K.turns(2, l.live)[0]), how = TIMES[k] ?? `${F.num(k)} times`;
     return one ? `${M(F.C)} went ${how} round <b>×</b>. ${rad} has its old sign, so both roots came back.`
       : `${M(F.C)} went ${how} round <b>×</b>. ${rad} changed its sign, so the roots changed places.${K.isOne(S.places) ? ` Now both are back. Next: ${M(F.I("n"), F.O("="), F.N(3))}.` : " Go round again."}`;
   }
@@ -205,15 +210,15 @@ function words() {
   for (const x of S.loops) if (x.ok && !x.of && !K.isOne(x.perm) && !seen.has(String(x.perm))) { seen.add(String(x.perm)); gens.push(x.perm); }
   const shown = gens.length > 4 ? [...gens.slice(0, 4).map(F.cycleText), F.O("…")] : gens.map(F.cycleText), which = S.order === all ? F.O("=") + F.Sym(n) : S.order === 60 ? F.O("=") + F.Alt(5) : "";
   const found = M(F.O("⟨"), shown.join(F.O(",")), F.O("⟩"), which);
-  say($("#group"), broken ? broken : !gens.length ? (S.loops.length && !sb ? "The engine is loading; then it lists the group." : `Found so far: only the identity, 1 of ${all}.`)
-    : S.order === all ? `All ${all}: ${found}, the monodromy group and Galois group over ${M(`<mi mathvariant="normal">ℂ</mi>`, F.par(F.C))}.` : `Found so far: ${found}, ${S.order} of ${all}.`);
+  say($("#group"), broken ? broken : !gens.length ? (S.loops.length && !sb ? "The engine is loading; then it lists the group." : `Found so far: only the identity, 1 of ${F.num(all)}.`)
+    : S.order === all ? `All ${F.num(all)}: ${found}, the monodromy group and Galois group over ${M(`<mi mathvariant="normal">ℂ</mi>`, F.par(F.C))}.` : `Found so far: ${found}, ${F.num(S.order)} of ${F.num(all)}.`);
   $("#row").hidden = n === 2;
   const k = S.loops.length, m = missing().length, [a, b] = [...S.stack.map((x) => x.k), ...[k + 1, k + 2].slice(0, m)].slice(-2);
   if (S.mode === "run" || S.queue.length) return;
   say($("#comm"), M(F.commutator(a, b)));
   const deep = n > 2 && S.stack.at(-1)?.level > 0 && !(n === 3 && S.stack.at(-1).level > 1) ? S.stack.at(-1).level + 1 : 0;
 const way = `${M(F.loop(a))}, ${M(F.loop(b))}, then both backwards:`;
-  say($("#why"), deep ? `Radicals nested ${deep} deep? ${m ? "First one more commutator:" : `<br>${way}`}` : `Is there a formula in radicals?<br>${way}`);
+  say($("#why"), deep ? `Radicals nested ${F.num(deep)} deep? ${m ? "First one more commutator:" : `<br>${way}`}` : `Is there a formula in radicals?<br>${way}`);
 }
 
 // ---- the finger: c moves by as much as the finger does, wherever it lies on the two planes
@@ -223,7 +228,9 @@ for (const el of [$("#cp"), $("#zp")]) {
     try { el.setPointerCapture(e.pointerId); } catch {}
     grab = { id: e.pointerId, x: e.clientX, y: e.clientY, u: S.u, far: false, spot: [...$("#spots").children].indexOf(e.target.closest("button")) + 1 };
   });
-  el.addEventListener("pointermove", (e) => {
+  // (every point the finger gave counts, also those between two frames: on a slow device c goes the same way round)
+  el.addEventListener("pointermove", (e) => { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) moved(q); });
+  const moved = (e) => {
     if (!grab || e.pointerId !== grab.id) return;
     const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
     if (!grab.far && Math.hypot(dx, dy) < 6) return;
@@ -233,8 +240,8 @@ for (const el of [$("#cp"), $("#zp")]) {
     // (c stays in its plane: a finger that goes further doesn't have to come back as far)
     const [x0, y0, w, h] = L.c.box, p = on("c", grab.u), x = p[0] + dx, y = p[1] + dy, cx = Math.max(x0 + 12, Math.min(x0 + w - 12, x)), cy = Math.max(y0 + 12, Math.min(y0 + h - 12, y));
     grab.x += x - cx; grab.y += y - cy;
-    S.aim = [(cx - L.c.mid[0]) / L.c.unit, (L.c.mid[1] - cy) / L.c.unit]; dirty = true;
-  });
+    S.aim = [(cx - L.c.mid[0]) / L.c.unit, (L.c.mid[1] - cy) / L.c.unit]; S.aims.push(S.aim); dirty = true;
+  };
   const letGo = (e) => {
     if (!grab || e.pointerId !== grab.id) return;
     const g = grab; grab = null; dirty = true;
@@ -272,10 +279,12 @@ function frame(now) {
   else if (S.mode === "play") {
     S.keyed = Math.max(0, S.keyed - dt);
     if (!grab && !S.keyed && size(S.aim) < 2.1 * K.HOME) S.aim = [0, 0];
-    const to = quant(drawn(S.aim));
-    if (to[0] !== S.u[0] || to[1] !== S.u[1]) {
+    for (const aim of [...S.aims.splice(0), S.aim]) {
+      const to = quant(drawn(aim));
+      if (to[0] === S.u[0] && to[1] === S.u[1]) continue;
       if (S.note && !S.path[1]) { S.note = ""; words(); }
-      if (step(to) && !to[0] && !to[1]) arrive();
+      if (!step(to)) break;
+      if (!to[0] && !to[1]) arrive();
     }
   }
   if (!dirty) return;

@@ -1,13 +1,18 @@
 // Mathematics as MathML. Every text is fixed; only numbers are put in.
-export const I = (x) => `<mi>${x}</mi>`, O = (x) => `<mo>${x}</mo>`, N = (x) => (x < 0 ? `<mrow><mo form="prefix">−</mo><mn>${-x}</mn></mrow>` : `<mn>${x}</mn>`);
+// The one way for a number into HTML, whether it is the page's own or the engine's: nothing but digits, a minus sign and a point.
+export function num(v) { const s = String(v); if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error("not a number"); return s; }
+export const I = (x) => `<mi>${x}</mi>`, O = (x) => `<mo>${x}</mo>`;
+export const N = (x) => { const s = num(x); return s[0] === "-" ? `<mrow><mo form="prefix">−</mo><mn>${s.slice(1)}</mn></mrow>` : `<mn>${s}</mn>`; };
 export const row = (...x) => `<mrow>${x.join("")}</mrow>`, sup = (a, b) => `<msup>${a}${b}</msup>`, sub = (a, b) => `<msub>${a}${b}</msub>`, sqrt = (...x) => `<msqrt>${x.join("")}</msqrt>`;
 export const frac = (a, b) => `<mfrac>${a}${b}</mfrac>`, root = (a, k) => `<mroot>${a}${k}</mroot>`;
 const OPEN = `<mo stretchy="false">(</mo>`, SHUT = `<mo stretchy="false">)</mo>`;
 export const par = (...x) => row(OPEN, ...x, SHUT);
 export const M = (...x) => `<math>${x.join("")}</math>`;
 // no line break between a formula and the sign after it
-export const tidy = (html) => html.replace(/(<math>(?:(?!<math>).)*?<\/math>)([.,:;]|-th)/g, `<span class="hold">$1$2</span>`);
-export function setFormula(el, ...parts) { el.innerHTML = M(...parts); }
+const tidy = (text) => text.replace(/(<math>(?:(?!<math>).)*?<\/math>)([.,:;]|-th)/g, `<span class="hold">$1$2</span>`);
+// the only place where a text becomes HTML
+export function html(el, text) { el.innerHTML = tidy(text); }
+export function setFormula(el, ...parts) { html(el, M(...parts)); }
 
 export const C = `<mi class="c">c</mi>`, Z = I("z");
 export const zk = (k) => sub(Z, N(k));

@@ -10,11 +10,11 @@ const OWN = {
   5: `${M(F.Alt(5), O("="), O("["), F.Alt(5), O(","), F.Alt(5), O("]"))}, so at every depth there are loops that move the roots. Hence the roots of ${eq(5)}, as functions of ${M(C)}, have no formula in radicals. This is a theorem of Abel and Ruffini; the proof by loops is Arnold's. For a single value of ${M(C)} there can be one: at ${M(C, O("="), N(0))} the roots are ${M(N(0))} and ${M(sup(I("i"), I("k")), F.root(N(5), N(4)))}.`,
 };
 export async function about(el, n, sb, broken, last) {
-  el.innerHTML = F.tidy(`<h2>The monodromy of ${M(general)}</h2>
+  F.html(el, `<h2>The monodromy of ${M(general)}</h2>
 <p>Here ${M(I("n"), O("="), N(n))}, ${M(I("p"), F.par(Z), O("="), sup(Z, N(n)), O("−"), N(n), Z, O("+"), C)}, and ${M(C)} is a point of ${M(`<mi mathvariant="normal">ℂ</mi>`)}.</p>
 <h3>What is drawn</h3>
-<p><b>Plane of ${M(C)}.</b> A double root needs ${M(I("p"), O("="), sup(I("p"), O("′")), O("="), N(0))}, that is ${M(sup(Z, minus(1)), O("="), N(1))} and ${M(C, O("="), F.par(minus(1)), Z)}. These ${n === 2 ? "values (one here)" : `${n - 1} values`} are the branch points ×.</p>
-<p><b>Plane of ${M(Z)}.</b> The coloured points are the ${n} roots, with their paths. Each keeps its colour. The rings ${M(F.zk(1), O(","), O("…"), O(","), F.zk(n))} mark the roots at ${M(C, O("="), N(0))}: ${M(F.zk(1), O("="), N(0))}, the others are the ${n === 2 ? "solution" : "solutions"} of ${M(sup(Z, minus(1)), O("="), I("n"))}, counterclockwise from the positive one.</p>
+<p><b>Plane of ${M(C)}.</b> A double root needs ${M(I("p"), O("="), sup(I("p"), O("′")), O("="), N(0))}, that is ${M(sup(Z, minus(1)), O("="), N(1))} and ${M(C, O("="), F.par(minus(1)), Z)}. These ${n === 2 ? "values (one here)" : `${F.num(n - 1)} values`} are the branch points ×.</p>
+<p><b>Plane of ${M(Z)}.</b> The coloured points are the ${F.num(n)} roots, with their paths. Each keeps its colour. The rings ${M(F.zk(1), O(","), O("…"), O(","), F.zk(n))} mark the roots at ${M(C, O("="), N(0))}: ${M(F.zk(1), O("="), N(0))}, the others are the ${n === 2 ? "solution" : "solutions"} of ${M(sup(Z, minus(1)), O("="), I("n"))}, counterclockwise from the positive one.</p>
 <p>The thin curves are level curves of ${M(O("|"), I("p"), F.par(Z), O("|"))}; from one to the next the value changes by the factor 2. The tints only mark the points.</p>
 <p>${M(F.radical(n))}, above the planes, is a square root of the discriminant of ${M(I("p"))}, up to a constant factor. It is continued along the path of ${M(C)} as the roots are, so its sign depends on the path.</p>
 <h3>Loops and permutations</h3>
@@ -28,7 +28,7 @@ export async function about(el, n, sb, broken, last) {
 <p>Call a commutator of two loops a loop of depth 1, and a commutator of two loops of depth ${M(I("k"))} a loop of depth ${M(I("k"), O("+"), N(1))}. If a loop of depth ${M(I("k"))} moves a root, that root is not in layer ${M(I("k"))}; nor is any other, since the roots are conjugate over ${M(`<mi mathvariant="normal">ℂ</mi>`, F.par(C))}. <span id="series"></span></p>
 <p>${OWN[n]}</p>
 <h3>What is proved, what is only drawn</h3>
-<p>A closed loop of ${M(C)} is a polygon with rational vertices. For each loop the engine (Sagebrush, running in this page) cuts the polygon into pieces and shows in integers that on each piece ${n} disjoint discs hold one root each (Gershgorin's theorem), and that the discs of neighbouring pieces hold the same roots. “Proved” means that this gave the permutation shown.${last?.ok ? ` The last loop took ${last.steps} pieces.` : ""} The orders of the groups are found by listing their elements.</p>
+<p>A closed loop of ${M(C)} is a polygon with rational vertices. For each loop the engine (Sagebrush, running in this page) cuts the polygon into pieces and shows in integers that on each piece ${F.num(n)} disjoint discs hold one root each (Gershgorin's theorem), and that the discs of neighbouring pieces hold the same roots. “Proved” means that this gave the permutation shown.${last?.ok ? ` The last loop took ${F.num(last.steps)} pieces.` : ""} The orders of the groups are found by listing their elements.</p>
 <p>The curves, the points and the decimals are floating point. That formulas in radicals come back is the theorem above, not a computation.</p>
 <h3>Parameters</h3>
 <p>${M(I("n"))} is 2, 3 or 5 here, and only ${M(C)} moves. For ${M(I("n"), O("="), N(2))} every monic quadratic takes this form after a translation of ${M(Z)}; for ${M(I("n"), O("="), N(3))} every cubic does after an affine substitution and division by a constant, except those that become ${M(sup(Z, N(3)), O("+"), I("q"))}. For ${M(I("n"), O("="), N(5))} it is a special family; a formula for all equations of degree 5 would give one for this family. For any polynomial ${M(I("f"))} in place of ${M(powN, O("−"), I("n"), Z)}, the branch points are the values ${M(O("−"), I("f"), F.par(I("w")))} with ${M(sup(I("f"), O("′")), F.par(I("w")), O("="), N(0))}.</p>`);
@@ -36,6 +36,6 @@ export async function about(el, n, sb, broken, last) {
   if (!sb) return void (s.textContent = broken || "The engine is still loading, so nothing is proved yet.");
   try {
     const o = await sb.compute("series(n)", { vars: { n } });
-    s.innerHTML = F.tidy(`The orders of ${M(F.Sym(n))}, its commutator subgroup, the commutator subgroup of that, …: ${M(o.map(N).join(O(",")))}${n === 5 ? M(O(","), O("…")) : "."}`);
+    F.html(s, `The orders of ${M(F.Sym(n))}, its commutator subgroup, the commutator subgroup of that, …: ${M(o.map(N).join(O(",")))}${n === 5 ? M(O(","), O("…")) : "."}`);
   } catch { s.textContent = "The engine stopped."; }
 }
