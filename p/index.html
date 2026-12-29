@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>The Bruhat-Tits tree of PGL₂(ℚₚ)</title>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="tree.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="modulepreload" href="formula.js">
+<canvas id="world" aria-label="The tree, drawn in a ball; you are at the vertex in the middle. Slide to turn it, touch a neighbour to go there. The same doors are buttons below."></canvas>
+<div id="marks" aria-hidden="true"></div>
+<header id="what">
+  <h1 id="tree"></h1>
+  <p id="vertex"></p>
+  <p id="edge"></p>
+  <p id="here"></p>
+  <p id="far"></p>
+</header>
+<main id="panel">
+  <div id="ways">
+    <button id="reach"></button><button id="home" aria-pressed="false">Find home</button><button id="info" aria-label="Definitions and theorems"><i>i</i></button>
+  </div>
+  <div id="told" aria-live="polite"><p id="extra"></p><p id="sum"></p><p id="more"></p></div>
+  <div id="doors"></div>
+  <div id="primes"><span id="is"><i>p</i> =</span><button id="p2" aria-pressed="true">2</button><button id="p3" aria-pressed="false">3</button><button id="p5" aria-pressed="false">5</button><button id="p7" aria-pressed="false">7</button></div>
+</main>
+<section id="sheet" role="dialog" aria-label="Definitions and theorems" hidden>
+  <div id="page">
+  <h2>The tree</h2>
+  <p>Vertices: the lattices <i>L</i> ⊂ ℚₚ² (free ℤₚ-modules of rank 2 that span ℚₚ²), where <i>L</i> and <i>cL</i> count as the same for every <i>c</i> ≠ 0 in ℚₚ. Two vertices are joined if they have lattices with</p>
+  <p class="f" id="f1"></p>
+  <p>so <i>L</i>′ has index <i>p</i> in <i>L</i>. Such <i>L</i>′ are the lines of the plane <i>L</i>/<i>pL</i> over 𝔽ₚ: every vertex has <i>p</i> + 1 neighbours.</p>
+  <p>Theorem (Serre, Trees, chapter II): this graph is a tree. It is connected and has no closed path. So between two vertices there is exactly one path without turning back, and the number of vertices at the distance <i>d</i> ≥ 1 from a given one is (<i>p</i> + 1)<i>p</i><span class="up"><i>d</i>−1</span>.</p>
+  <h2>The matrix</h2>
+  <p>Column operations over ℤₚ and scaling bring every class to exactly one form</p>
+  <p class="f" id="f2"></p>
+  <p>with <i>m</i> in ℤ and <i>b</i> in ℤ[1/<i>p</i>], 0 ≤ <i>b</i> &lt; <i>p</i><span class="up"><i>m</i></span>. The lattice is spanned by the columns. So a vertex is the same as a ball <i>b</i> + <i>p</i><span class="up"><i>m</i></span>ℤₚ in ℚₚ. The doors are the neighbours:</p>
+  <p class="f" id="f3"></p>
+  <p class="f" id="f4"></p>
+  <p>Door <i>j</i> leads to one of the <i>p</i> smaller balls in it, door ∞ to the next larger ball. The distance from ℤₚ², by the elementary divisors of <i>M</i>, is</p>
+  <p class="f" id="f5"></p>
+  <p>with <i>v</i> the <i>p</i>-adic valuation, <i>v</i>(0) = ∞.</p>
+  <h2>The ends</h2>
+  <p>An end is an infinite path without turning back, two paths counting as the same if they agree from some point on. The ends are the points of P¹(ℚₚ): to <i>x</i> in ℚₚ lead the balls that contain <i>x</i>, with <i>m</i> → ∞; to the point ∞ lead <i>m</i> → −∞. Hence the rule on the page: with <i>q</i> = (<i>x</i> − <i>b</i>)/<i>p</i><span class="up"><i>m</i></span>, the ball contains <i>x</i> if and only if <i>q</i> is in ℤₚ. Then the next ball on the way is behind the door <i>q</i> mod <i>p</i>, and this number is the next digit of <i>x</i> in base <i>p</i>. Otherwise the way leads through door ∞.</p>
+  <h2>Beside the hyperbolic spaces</h2>
+  <p>PGL₂(ℚₚ) acts on the tree, transitively on the vertices, and the stabilizer of ℤₚ² is the subgroup PGL₂(ℤₚ), a maximal compact one. In the same way PGL₂(ℝ) acts on the hyperbolic plane, with a maximal compact subgroup as stabilizer of a point, and with P¹(ℝ) as its circle at infinity. So the tree is the <i>p</i>-adic partner of the hyperbolic plane. H³ belongs to PGL₂(ℂ); over a quadratic extension of ℚₚ, with a residue field of <i>N</i> elements, the tree has <i>N</i> + 1 edges at each vertex.</p>
+  <p>In a tree every walk through at least one edge that comes back to its beginning turns round somewhere. Every geodesic triangle in a tree is a tripod: the tree is a CAT(κ) space for every κ &lt; 0.</p>
+  <h2>Exact and drawn</h2>
+  <p>Exact, computed by the engine in fractions: the matrix, the distance, <i>q</i>, the digits.</p>
+  <p>Only drawn: the places. The picture puts the tree into hyperbolic 3-space, all edges of one length, and shows that in the Poincaré ball with you in the middle; the rim stands for the ends. Only which vertex is joined to which has a meaning. Far branches are left out. The colour of a vertex is its distance from ℤₚ², from gold outwards, and the line with the distance has the colour of the vertex you are at; on the way to an <i>x</i> (not in Find home) the gold path leads from ℤₚ² to you.</p>
+  <h2>Other parameters</h2>
+  <p>Any local field with a finite residue field instead of ℚₚ; PGL<sub><i>n</i></sub> instead of PGL₂, which gives the Bruhat-Tits building, of dimension <i>n</i> − 1; quotients of the tree by discrete subgroups, which are graphs if no edge is inverted.</p>
+  </div>
+  <button id="close" aria-label="Close">Close</button>
+</section>
+<script type="module" src="main.js"></script>
+</html>
