@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Ice that flows</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="ice.css">
+<link rel="modulepreload" href="../three/three.module.js">
+<body>
+<main>
+ <header>
+  <h1 id="law" aria-label="The shallow-ice equation"></h1>
+  <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button id="info" aria-label="What this is"><i>i</i></button>
+ </header>
+ <section id="stage" tabindex="0" role="group" aria-label="The ice, a quarter cut out. Arrow keys turn it, + and - bring it nearer or farther.">
+  <canvas id="picture" aria-hidden="true"></canvas>
+  <p id="nothing" hidden>No picture: this browser has no WebGL. The numbers don’t depend on it.</p>
+  <p id="hint">ice flowing under its own weight, heights × 180</p>
+  <p id="clock"></p>
+  <button id="play" aria-label="Let time run, or stop it"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playing" d="M8 5l11 7-11 7z"/></svg></button>
+ </section>
+ <section id="panel">
+  <div id="table">
+   <span></span><span class="rounded">computed</span><span class="exact">Halfar</span><span class="difference">difference</span>
+   <span>dome, m</span><b id="dome" class="rounded"></b><b id="domeExact" class="exact"></b><b id="domeOff" class="difference"></b>
+   <span>margin (H = 10 m), km</span><b id="margin" class="rounded"></b><b id="marginExact" class="exact"></b><b id="marginOff" class="difference"></b>
+   <span>volume, 10⁶ km³</span><b id="volume" class="rounded"></b><b id="volumeExact" class="exact"></b><b id="volumeOff" class="difference"></b>
+  </div>
+  <div id="graphs"><canvas id="domes" role="img" aria-label="The dome’s height against time"></canvas><canvas id="errors" role="img" aria-label="The difference from Halfar’s solution at each grid point, against the radius"></canvas><canvas id="orders" role="img" aria-label="The errors against the grid, on logarithmic scales" hidden></canvas><button id="swap" aria-pressed="false">orders</button></div>
+  <div id="tell"><p id="say" class="small" role="status"></p><button id="rule" hidden></button></div>
+  <div id="rail" class="rail" role="slider" tabindex="0" aria-label="The chosen knob" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div><div class="knob"></div></div>
+  <div class="row" id="knobs"><button id="years">time</button><button id="n"></button><button id="soft"></button><button id="grid"></button><button id="courant"></button></div>
+ </section>
+</main>
+<dialog id="sheet" aria-label="What this is">
+ <div id="top"><span>Ice that flows</span><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <p>An ice sheet on flat ground, spreading under its own weight, with no snow and no melting. A quarter is cut out. Heights are drawn 180 times too large. The circles on the ground are 250 km apart. The orange on the surface is the difference between the computed thickness and the exact one, in full colour from 150 m on. Drag the ice to turn it, drag the bar to set the time.</p>
+ <p class="f" id="f1"></p>
+ <p class="f" id="f1b"></p>
+ <p><span id="f2"></span> is the thickness and <span id="f3"></span> Glen’s exponent. This is the shallow-ice approximation, isothermal, without sliding. It assumes gentle slopes, so it isn’t good physics right at the margin, where its exact solution is infinitely steep, nor at the dome. Density 910 kg/m³, gravity 9.81 m/s². At the start the dome is 3600 m high and the radius 750 km.</p>
+ <p><span id="f4"></span> is the softness of the ice, <span id="f5"></span> for “A × 1”. That is the value agreed on for the EISMINT comparisons of ice models, not that of a certain temperature. With it, <span id="f23"></span>. The unit of A depends on the exponent, so each other exponent gets the softness with which the ice deforms equally fast at a stress of 100 kPa.</p>
+ <h2 class="exact">Halfar’s solution</h2>
+ <p class="f" id="f6"></p>
+ <p class="f" id="f7"></p>
+ <p class="f" id="f8"></p>
+ <p>Year 0 is <span id="f9"></span> in this solution, for n = 3 and A × 1. The bright line and the circle on the ground show this solution.</p>
+ <p id="second" class="exact">The page’s Python engine computes these numbers, too. It isn’t ready yet.</p>
+ <h2>The tracers</h2>
+ <p class="f" id="f10"></p>
+ <p class="f" id="f10b"></p>
+ <p>The velocity at the height <span id="f11"></span>, with <span id="f12"></span> its mean over the depth. It is zero on the ground and largest at the surface. The bright points stood in upright lines at year 0. They follow Halfar’s flow, not the computed one. Each tail is the path over the last 1300 years, as far as it lies inside today’s ice.</p>
+ <h2 class="rounded">The computation</h2>
+ <p>Explicit steps on a square grid, with fluxes between neighbouring points, in the manner of Mahaffy (1976). Whatever leaves one cell enters the next, so the volume stays the same up to rounding, unless a run becomes unstable and ice below zero has to be cut off.</p>
+ <p class="difference" id="lost"></p>
+ <p>The computed margin is where the ice on the axis is 10 m thick. Thinner ice runs up to a few cells ahead. The numbers in the table are computed states, one every 100 years; between two of them only the picture glides.</p>
+ <h2>The time step</h2>
+ <p class="f" id="f13"></p>
+ <p class="f" id="f13b"></p>
+ <p>This bound comes from the equation linearised about a smooth slope, for the sawtooth from point to point. Down the slope a disturbance spreads with <span id="f14"></span>, across it with <span id="f15"></span>: hence <span id="f16"></span>. With <span id="f15b"></span> held fixed one would get 4 instead, and steps twice as long for <span id="f17"></span>.</p>
+ <p>Beyond the bound there is a surprise. If it is measured before each step, the runs with <span id="f18"></span> from 2 to 4 don’t break here, even at twice the bound. The sawtooth makes the slopes steeper, so <span id="f15c"></span> grows and the steps get shorter. The price is a wrong dome: some 10 m too low on the 25 km grid. For <span id="f19"></span> the slope doesn’t enter <span id="f15d"></span> and nothing holds the sawtooth back: on that grid, with A × 1, the dome is wrong by hundreds of metres just above the bound, and at 1.2 the run breaks. Beyond the bound rounding errors grow too, so two browsers can show domes some metres apart.</p>
+ <p>If the step is fixed once at the start, <span id="f17b"></span> breaks at 1.5 too (25 km, A × 1), but not at 1.2: the ice gets flatter, and the bound rises before the sawtooth has grown. A broken run shows a state from just before.</p>
+ <h2 class="difference">The orders</h2>
+ <p>“orders” compares thirteen grids, 100 to 12.5 km, at year 5000. The expected orders are arguments, not proofs. At the margin the ice has the shape <span id="f20"></span>: a margin wrong by part of a cell gives an error of order <span id="f21"></span>, on a ring one cell wide, so the mean gains one order. At the dome the solution is only as smooth as <span id="f22"></span>, which gives the order of that power. But the volume is kept, so what the margin gets wrong is missing or too much inside, of order <span id="f24"></span>. The smaller of the two is what to expect.</p>
+ <p>The measured largest error doesn’t follow its line closely. It depends on where the margin happens to lie between two grid points, so it jumps from grid to grid.</p>
+ <h2>What is known</h2>
+ <div id="claims"></div>
+ <p class="small">The scheme: M. W. Mahaffy, A three-dimensional numerical model of ice sheets: tests on the Barnes Ice Cap, Northwest Territories, J. Geophys. Res. 81 (1976), 1059–1066.</p>
+ <p class="small">Tests of ice models against exact solutions: E. Bueler, C. Lingle, J. Kallen-Brown, D. Covey, L. Bowman, Exact solutions and verification of numerical models for isothermal ice sheets, J. Glaciol. 51 (2005), 291–306.</p>
+</dialog>
+<script type="module" src="main.js"></script>

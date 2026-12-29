@@ -1,0 +1,31 @@
+:root{color-scheme:dark;--fill:#10152fcc;--ground:#05060f;--glow:#12173a;--sheet:#0c1024;--ink:#f4f6ff;--soft:#a9b2d6;--line:#6f78a866;--exact:#7dffd8;--rounded:#a9d8ff;--moving:#ffd98f;--difference:#ff9a5c;--press:#ffd98f;--pressed:#1a1408}
+body{background:radial-gradient(circle at 50% 30%,#141a3e,#05060f 72%)}
+@media(orientation:portrait),(max-aspect-ratio:6/5){main{grid-template:"head" auto "stage" minmax(170px,1fr) "panel" auto/100%}}
+@media(orientation:landscape) and (min-aspect-ratio:6/5){main{max-width:1500px;grid-template:"stage head" auto "stage panel" 1fr/1fr minmax(350px,440px)}#panel{justify-content:center}#stage{margin-right:0}}
+@media(orientation:landscape) and (max-height:480px){#panel{justify-content:flex-start;overflow-y:auto}}
+header{grid-template-columns:1fr 44px 44px;text-align:left;padding-left:4px}
+h1{font-size:24px;white-space:nowrap}
+header button{background:#ffffff0f}
+#stage{margin:0 calc(-1*max(12px,env(safe-area-inset-left)));border-radius:0}
+#hint{position:absolute;left:16px;top:2px;color:var(--soft);font-size:16px;pointer-events:none}
+#clock{position:absolute;left:16px;bottom:0;font-size:25px;color:var(--moving);pointer-events:none}
+#play{position:absolute;right:12px;bottom:0;background:#0b0f26aa;border-color:var(--line)}
+#panel{gap:5px}
+#table{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:0 10px;width:100%;text-align:right;font-size:14.5px;line-height:1.3;align-items:baseline}
+#table span:nth-child(4n+1){text-align:left;color:var(--soft)}
+#table span{white-space:nowrap}
+#table b{font-weight:400;font-size:18px}
+#graphs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;height:124px}
+#graphs canvas{width:100%;height:100%;min-width:0;min-height:0}
+#graphs{position:relative}
+#orders{grid-column:1/3}
+#swap{position:absolute;left:calc(50% + 16px);top:34px;height:44px;padding:0 14px;font-size:16px;border-color:var(--line);background:#0b0f26cc}
+#graphs.all #swap{left:auto;right:0;top:auto;bottom:0}
+#swap[aria-pressed="true"]{background:var(--press)}
+#tell{height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+#tell button{border-color:var(--line);padding:0 12px;font-size:15px;height:44px;white-space:nowrap}
+.f math{math-style:normal}
+#knobs{flex-wrap:nowrap;justify-content:center;gap:5px}
+#knobs button{padding:0 9px;font-size:16px;white-space:nowrap}
+.rail{height:42px}
+@media(max-width:380px){#table{font-size:13.5px;gap:0 7px}}
