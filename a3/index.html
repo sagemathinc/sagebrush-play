@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Automorphisms of a graph</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<canvas id="stage" tabindex="0" role="application" aria-label="The graph in space. Arrow keys choose a vertex."></canvas>
+<main>
+<header>
+<button class="tool" id="restart" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 2 8M4 4v6h6"/></svg></button>
+<h1>Automorphisms</h1>
+<button class="tool" id="info" aria-label="Exact statement" aria-expanded="false"><i>i</i></button>
+<p id="goal">Goal: change edges until only the identity is left.</p>
+<p id="how">Tap “Change edges”, then two vertices.</p>
+<p id="definition"><math><mi>Aut</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mo stretchy="false" lspace="0" rspace="0">{</mo><mi>g</mi><mo>∈</mo><msub><mi>S</mi><mn id="degree">8</mn></msub><mo>:</mo><mi>i</mi><mi>j</mi><mo>∈</mo><mi>E</mi><mo>⇔</mo><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>j</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>∈</mo><mi>E</mi><mo stretchy="false" lspace="0" rspace="0">}</mo></math></p>
+<p class="small more">All permutations of the vertices that map edges to edges.</p>
+</header>
+<div id="room"></div>
+<footer>
+<div id="size" aria-live="polite"></div>
+<p id="counts">the engine is starting</p>
+<p id="orbit" aria-live="polite">Tap a vertex to see its orbit.</p>
+<div id="gens" role="group" aria-label="Generators"></div>
+<div id="graphs" role="group" aria-label="Graph"><button id="edit" aria-pressed="false">Change edges</button></div>
+</footer>
+</main>
+<section id="detail" role="dialog" aria-label="Exact statement" hidden>
+<button class="tool" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<h2>The group</h2>
+<p><math><mi>G</mi></math> is a graph with vertices <math><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></math> and set of edges <math><mi>E</mi></math>. An automorphism is a permutation <math><mi>g</mi></math> of the vertices such that <math><mi>i</mi><mi>j</mi><mo>∈</mo><mi>E</mi></math> if and only if <math><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>j</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>∈</mo><mi>E</mi></math>. All of them form the group <math><mi>Aut</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math>, a subgroup of the symmetric group <math><msub><mi>S</mi><mi>n</mi></msub></math>. It depends on the edges alone, not on where the vertices are drawn.</p>
+<h2>Generators</h2>
+<p>Each button is an automorphism in cycle notation: (1 2 3) maps 1 to 2, 2 to 3 and 3 to 1; vertices that are not listed stay. Products of the buttons’ permutations give the whole group. Tap one: the numbers stay in place, and the bead at <math><mi>i</mi></math> goes to <math><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math> with its edges.</p>
+<p>In the cube and the dodecahedron the first two generators are rotations of space. The second one of the Petersen graph is no rotation or reflection of the drawing, and still every edge lands on an edge.</p>
+<h2>Orbit and stabilizer</h2>
+<p>The orbit of a vertex <math><mi>v</mi></math> is the set of all <math><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math>, its stabilizer the subgroup of all <math><mi>g</mi></math> with <math><mi>g</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mi>v</mi></math>. For every vertex,</p>
+<p class="line"><math><mo stretchy="false" lspace="0" rspace="0">|</mo><mi>Aut</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo stretchy="false" lspace="0" rspace="0">|</mo><mo>=</mo><mo stretchy="false" lspace="0" rspace="0">|</mo><mtext>orbit of&nbsp;</mtext><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">|</mo></math> <math><mo>·</mo><mo stretchy="false" lspace="0" rspace="0">|</mo><mtext>stabilizer of&nbsp;</mtext><mi>v</mi><mo stretchy="false" lspace="0" rspace="0">|</mo><mo>.</mo></math></p>
+<h2>What is exact</h2>
+<p>The engine finds the order of the group, the orbits and generators by a complete search, each time an edge changes. It counts the stabilizer by a search of its own, with <math><mi>v</mi></math> fixed. Up to order 1500 it also multiplies the generators shown until the group is complete, and leaves out those that are not needed.</p>
+<p>The names of the groups of the starting graphs, such as <math><msub><mi>S</mi><mn>4</mn></msub><mo>×</mo><msub><mi>C</mi><mn>2</mn></msub></math>, are known facts and not computed here. <math><msub><mi>S</mi><mn>3</mn></msub><mo>≀</mo><msub><mi>C</mi><mn>2</mn></msub></math> is the wreath product: permute each side of <math><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn></mrow></msub></math>, or swap the sides.</p>
+<h2>What can vary</h2>
+<p>The edges: with “Change edges” on, two vertices you tap are joined, or their edge is removed. One change makes the cube’s group smaller, but never trivial; two changes can leave only the identity.</p>
+</section>
+<script type="module" src="main.js"></script>
