@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>A sign-in card in a frame, with a made-up program</title>
+<style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#111;font:14px system-ui}#test{flex:none;padding:6px 8px}#test p{margin:0 0 6px}button{font:16px system-ui;padding:8px 14px}iframe{flex:none;height:300px;border:0;width:100%}#log{flex:1;margin:0;overflow:auto;padding:6px 8px;white-space:pre-wrap;font:12px monospace}</style></head>
+<body><div id="test"><p>A test, not a sign-in. Nothing is sent or kept. Use the made-up code only; don’t paste anything of your own here.</p><button id="copy">Copy a made-up code</button></div>
+<iframe src="inner.html" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="The card"></iframe><pre id="log"></pre><script src="framed.js"></script></body></html>
