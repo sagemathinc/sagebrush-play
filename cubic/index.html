@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>The Clebsch cubic</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="cubic.css">
+<body>
+<section id="stage" role="group" aria-label="The surface with its lines. Arrow keys turn it, + and - bring it nearer or farther, 0 puts it back. Tab goes to the lines.">
+ <canvas id="picture" aria-hidden="true"></canvas>
+ <p id="nothing" hidden>No picture: this browser has no WebGL 2.</p>
+</section>
+<header>
+ <h1 id="title">The Clebsch cubic</h1>
+ <p id="law"></p>
+ <p id="plane"></p>
+</header>
+<footer>
+ <p id="count" aria-live="polite"></p>
+ <div id="rail" class="rail" role="slider" tabindex="0" aria-label="From the Clebsch cubic to Cayley's and beyond" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div>
+</footer>
+<script type="module" src="main.js"></script>
