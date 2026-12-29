@@ -17,7 +17,8 @@ export function views(E,box){
   const v={},c=box.curve;
   const s=Math.min(c.w/7.4,c.h/6.9);
   v.curve={s,x:c.x+c.w*.5+(c.w<600?Math.max(0,c.w-7.4*s)*.32:0),y:c.y+c.h*.49};
-  v.curve.to=([x,y])=>[v.curve.x+x*s,v.curve.y-y*s];
+  v.first={...v.curve};
+  v.curve.to=([x,y])=>[v.curve.x+x*v.curve.s,v.curve.y-y*v.curve.s];
   const r=box.ring,R=Math.max(30,Math.min(r.w/2-24,(r.h-80)/2,150));
   v.ring={x:r.x+r.w/2,y:r.y+42+(r.h-66)/2,R};
   // z = t ω₁ (+ ω₂/2): O at the top, t against the clock
@@ -53,12 +54,12 @@ function lights(c,E,v,box,wide){
   c.lineCap='round';c.lineJoin='round';
   clip(c,b);
   E.parts.forEach((p,k)=>{
-    const step=wide?10:5,seen=q=>q&&Math.abs(v.curve.to(q)[1]-b.y-b.h/2)<b.h/2+60;
+    const step=wide?10:5,seen=q=>q&&Math.abs(v.curve.to(q)[1]-b.y-b.h/2)<b.h/2+Math.max(60,v.curve.s*.3);
     c.lineWidth=wide||3.4;
     for(let i=0;i<p.length-1;i+=step){
       const run=p.slice(i,i+step+1).filter(seen);
       if(run.length<2||(run[0][1]*run[run.length-1][1]<0&&Math.abs(run[0][1])>3)) continue;
-      const q=run.map(v.curve.to),Y=q[q.length>>1][1],alpha=Math.min(1,Math.min(Y-b.y,b.y+b.h-Y)/38+.1);
+      const q=run.map(v.curve.to),Y=q[q.length>>1][1],alpha=v.curve.moved?1:Math.min(1,Math.min(Y-b.y,b.y+b.h-Y)/38+.1);
       if(alpha<=0) continue;
       c.globalAlpha=alpha;c.lineCap=alpha<1?'butt':'round';c.strokeStyle=shade((i+step/2)/N,k);
       line(c,...q);
@@ -95,6 +96,15 @@ function glow(c,w,h,paint){
 }
 
 
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+// The marks on the axes: multiples of `up`, or of 1/`down` (a power of 2), about a finger's width apart; [number, place]
+function ticks(b,cv){
+  let up=1,down=1;
+  if(cv.s<34) up=[2,5,10,20,50,100].find(n=>n*cv.s>=34)||200;
+  while(cv.s/down>110) down*=2;
+  const step=cv.s*up/down,list=(from,to)=>{const l=[];for(let i=Math.ceil(from/step);i*step<=to;i++) if(i) l.push(i);return l};
+  return {up:down>1?0:up,down,x:list(b.x-cv.x,b.x+b.w-cv.x).map(i=>[i,cv.x+i*step]),y:list(cv.y-b.y-b.h,cv.y-b.y).map(i=>[i,cv.y-i*step])};
+}
 export function base(c,s){
   const {w,h,dpr,E,box,v}=s;
   c.setTransform(dpr,0,0,dpr,0,0);
@@ -107,13 +117,19 @@ export function base(c,s){
   clip(c,b);
   c.strokeStyle='#aeb6ff40';c.lineWidth=1;
   line(c,[b.x,cv.y],[b.x+b.w,cv.y]);line(c,[cv.x,b.y],[cv.x,b.y+b.h]);
-  for(let i=-9;i<=9;i++) if(i){line(c,[cv.x+i*cv.s,cv.y-4],[cv.x+i*cv.s,cv.y+4]);line(c,[cv.x-4,cv.y-i*cv.s],[cv.x+4,cv.y-i*cv.s])}
+  const k=ticks(b,cv);
+  for(const [i,x] of k.x) line(c,[x,cv.y-4],[x,cv.y+4]);
+  for(const [i,y] of k.y) line(c,[cv.x-4,y],[cv.x+4,y]);
   c.restore();
   glow(c,w,h,g=>lights(g,E,v,box,9));
   lights(c,E,v,box);
   clip(c,b);
   label(c,'x',[b.x+b.w-16,cv.y+14]);label(c,'y',[cv.x+13,b.y+12]);
-  label(c,'1',[cv.x+cv.s,cv.y+17],'#aab0d8','center','16px ');label(c,'1',[cv.x-13,cv.y-cv.s],'#aab0d8','center','16px ');
+  // the numbers: only 1 in the first view, all when the picture has been moved (at the edge if an axis is outside)
+  const at=(i)=>k.up?String(i*k.up):i%k.down?i/gcd(i,k.down)+'/'+k.down/gcd(i,k.down):String(i/k.down);
+  const ax=Math.max(b.x+4,Math.min(b.x+b.w-20,cv.x-13)),ay=Math.max(b.y+4,Math.min(b.y+b.h-12,cv.y+17));
+  for(const [i,x] of k.x) if(cv.moved||i===1) label(c,at(i).replace('-','−'),[x,ay],'#aab0d8','center','16px ');
+  for(const [i,y] of k.y) if(cv.moved||i===1) label(c,at(i).replace('-','−'),[ax,y],'#aab0d8',ax<b.x+20?'left':'right','16px ');
   c.restore();
   if(E.D) dots(c,s);
   else{
@@ -180,8 +196,8 @@ function spot(c,v,box,p,text,color,r,near){
   const where=spots.reduce((m,o)=>free(o)>free(m)+4?o:m);
   if(inside(q,b)){pearl(c,q,color,r);label(c,text,where,color,'center','italic 19px ')}
   else{ // outside the picture: written where it left
-    const up=q[1]<b.y+b.h/2,x=Math.min(b.x+b.w-40,Math.max(b.x+40,q[0]));
-    label(c,text+(up?' ↑':' ↓'),[x-8,up?b.y+16:b.y+b.h-16],color,'center','italic 18px ');
+    const x=Math.min(b.x+b.w-40,Math.max(b.x+40,q[0])),y=Math.min(b.y+b.h-16,Math.max(b.y+16,q[1]));
+    label(c,text+(q[1]<b.y?' ↑':q[1]>b.y+b.h?' ↓':q[0]<b.x?' ←':' →'),[x-8,y],color,'center','italic 18px ');
   }
 }
 
@@ -245,7 +261,7 @@ export function live(c,s){
   c.globalAlpha=1;
   // the line through (n-1)P and P, its third point -nP, and nP
   if(n>1&&p&&s.exact(n-1)!==null){
-    const u=n===2?[2*p[1],3*p[0]**2+E.a]:o?[o[0]-p[0],o[1]-p[1]]:[0,1],m=Math.hypot(...u)||1,far=90;
+    const u=n===2?[2*p[1],3*p[0]**2+E.a]:o?[o[0]-p[0],o[1]-p[1]]:[0,1],m=Math.hypot(...u)||1,far=90+Math.hypot(b.w,b.h)*9/v.curve.s;
     c.strokeStyle='#ffffffa0';c.lineWidth=1.2;
     if(o) line(c,v.curve.to([p[0]-u[0]/m*far,p[1]-u[1]/m*far]),v.curve.to([p[0]+u[0]/m*far,p[1]+u[1]/m*far]));
     if(q&&s.exact(n)!==null){c.setLineDash([4,5]);line(c,v.curve.to(q),v.curve.to([q[0],-q[1]]));c.setLineDash([]);

@@ -2,11 +2,12 @@ import {curve,place,times} from './curve.js';
 import {views,base,live,rows,inside} from './draw.js';
 import {exact} from './exact.js';
 import {table} from './ranks.js';
+import {move} from './move.js';
 
 const $=s=>document.querySelector(s);
 const canvas=$('#base'),over=$('#live'),ink=canvas.getContext('2d'),glow=over.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let E,rk,grh=false,gens=[],points=[],P=null,F=null,W=null,n=1,walking=!still.matches,since=0;
+let E,rk,gens=[],points=[],P=null,F=null,W=null,n=1,walking=!still.matches,since=0;
 let box={},v,w,h,dpr,dirty=true,moved=true,engine=null,lost=false;
 
 // The table: rank and generators of (A, B, d) in lowest terms.
@@ -84,9 +85,9 @@ function write(){
     for(const id of ['#min','#con','#jay','#rcap']) html(id,'');
     return;
   }
-  html('#group',group()+(grh?' <span class="small">(GRH)</span>':''));
+  html('#group',group());
   html('#key',(F?.torsion.length?'<span class="fin">◆</span> torsion ':'')+(F&&!F.points.length?'no':'●')+' rational points <math><mi>x</mi><mo>=</mo><mi>p</mi><mo lspace="0em" rspace="0em">/</mo><mi>q</mi></math>, <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>p</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>,</mo><mi>q</mi><mo>≤</mo><mn>1000</mn></math>');
-  html('#rank',rk[0]==='?'?`rank not known here: only ${rk.slice(1).split('-').map(num).join(' ≤ r ≤ ')}`:grh?`rank ≥ ${num(rk[0])} proved, = ${num(rk[0])} assuming GRH`:`rank ${num(rk[0])}, proved`);
+  html('#rank',rk[0]==='?'?`rank not known here: only ${rk.slice(1).split('-').map(num).join(' ≤ r ≤ ')}`:`rank ${num(rk[0])}, proved`);
   html('#gens',gens.length?`<span class="gold">●</span> generator${gens.length>1?'s':''} <math>${gens.map(pt).join('<mo>,</mo>')}</math>`:rk[0]>'0'?'no generator found by the engine':'');fit('#gens',15);
   html('#rcap',E.kind==='two'?`<math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℝ</mi><mo stretchy="false">)</mo><mo>≅</mo><mi mathvariant="normal">ℝ</mi><mo lspace="0em" rspace="0em">/</mo>${Z}<mo>×</mo>${Z}<mo lspace="0em" rspace="0em">/</mo><mn>2</mn>${Z}</math>`:
     `<math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℝ</mi><mo stretchy="false">)</mo><mo>≅</mo><mi mathvariant="normal">ℝ</mi><mo lspace="0em" rspace="0em">/</mo>${Z}</math>`);
@@ -122,7 +123,7 @@ function sheet(){ // "This curve", behind the button i
   if(!E.D||!F){for(const i of [1,2,3,4,5]) html('#x'+i,i===1?E.D?'…':'4a³ + 27b² = 0: not an elliptic curve.':'');return}
   html('#x1',t(`<mi>a</mi><mo>=</mo>${line(frac(E.A,E.d))}<mo>,</mo><mspace width="0.5em"></mspace><mi>b</mi><mo>=</mo>${line(frac(E.B,E.d))}<mo>,</mo><mspace width="0.5em"></mspace>${D}<mo>=</mo>${line(F.disc)}`));
   html('#x2',`Torsion: ${F.torsion.length?t(finitePart(F.torsion).join('<mo>×</mo>')):'trivial'}. Integral model: ${t(`<mo stretchy="false">(</mo><msup><mi>u</mi><mn>4</mn></msup><mi>a</mi><mo>,</mo><msup><mi>u</mi><mn>6</mn></msup><mi>b</mi><mo stretchy="false">)</mo>`)} with ${t(`<mi>u</mi><mo>=</mo>${mn(F.u)}`)}.`);
-  html('#x3',rk[0]==='?'?`Rank: only ${rk.slice(1).split('-').map(num).join(' ≤ r ≤ ')} is proved.`:rk[0]==='0'?'Rank 0.':gens.length?`Rank ${num(rk[0])}${grh?' (the upper bound assumes GRH)':''}, generator${gens.length>1?'s':''} ${list(gens.map(p=>t(`<mo stretchy="false">(</mo>${line(p.x)}<mo>,</mo>${line(p.y)}<mo stretchy="false">)</mo>`)))}.`:`Rank ${num(rk[0])}; no generator found by the engine.`);
+  html('#x3',rk[0]==='?'?`Rank: only ${rk.slice(1).split('-').map(num).join(' ≤ r ≤ ')} is proved.`:rk[0]==='0'?'Rank 0.':gens.length?`Rank ${num(rk[0])}, generator${gens.length>1?'s':''} ${list(gens.map(p=>t(`<mo stretchy="false">(</mo>${line(p.x)}<mo>,</mo>${line(p.y)}<mo stretchy="false">)</mo>`)))}.`:`Rank ${num(rk[0])}; no generator found by the engine.`);
   html('#x4','Bad primes, Kodaira symbol, Tamagawa number: '+list(F.bad.map(([p,k,c])=>`<span class="n">${num(p)}: ${kodaira(k)}, ${num(c)}</span>`)).replaceAll('</span>, ','</span>; ')+'.');
   html('#x5',`Sign of the functional equation of the L-function: ${F.sign<0?'−1':'+1'}.`);
 }
@@ -181,42 +182,67 @@ function setAB(A,B,d){
   if(E&&A===E.A&&B===E.B&&d===E.d) return;
   E=curve(A,B,d);rk=entry(A,B,d);F=null;W=null;P=null;points=[];gens=[];n=1;
   if(E.D){
-    const list=rk[0]==='?'||rk[1]==='?'?'':rk.slice(1).replace('g','');grh=rk.endsWith('g');
+    const list=rk[0]==='?'||rk[1]==='?'?'':rk.slice(1);
     gens=list?list.split(',').map(s=>{const x=[...s.split('/'),'1'].slice(0,2);return make(x,lift(x),0)}):[];
     P=gens[0]||null;
   }
-  if(w){v=views(E,box);put();write();say();dirty=true;moved=true;ask();multiples()}
+  if(w){v=views(E,box);aim();put();write();say();dirty=true;moved=true;ask();multiples()}
 }
 const put=()=>{const [x,y]=v.ab.to([E.a,E.b]);$('#kab').style.transform=`translate(${x}px,${y}px)`};
 
+// ---- the picture of the curve moves as a plane (move.js): distance 1 is the first view
+const m=move($('#curve'),{
+  start:{az:-90,el:90,dist:1,to:[0,0,0]},near:.1,far:25,reach:200,
+  lens:()=>({x:v.first.x-box.curve.x,y:v.first.y-box.curve.y,focus:v.first.s}),
+  moved:()=>{aim();dirty=moved=true},
+  deaf:()=>$('dialog').open,
+  pick:(x,y)=>{const p=closest(x+box.curve.x,y+box.curve.y);return p&&[...p.at,0]}
+});
+m.flat=true;
+function aim(){
+  const c=m.camera(),s=c.focus/c.dist;
+  Object.assign(v.curve,{s,x:box.curve.x+c.x-c.to[0]*s,y:box.curve.y+c.y+c.to[1]*s,moved:!m.fitted});
+  document.body.classList.toggle('moved',!m.fitted);
+}
+
 // ---- touch
-let hold=null;
+let hold=null,down=null;
 const at=e=>[e.clientX,e.clientY];
 function drag(x,y){
   if(hold.what==='ab'){const [a,b]=v.ab.from(x+hold.dx,y+hold.dy);setAB(Math.round(a*E.d),Math.round(b*E.d),E.d)}
   else if(W){n=rows(box,W.x,W.h[1]).at(y);walk(false);number();moved=true}
 }
-function tap(x,y){ // the nearest rational point, on the curve or on the circles
+function closest(x,y){ // the nearest rational point, on the curve or on the circles
   let best=null,d=30*30;
   const ring=inside([x,y],box.ring);
   for(const p of [...gens,...points]){
     const [X,Y]=ring?v.ring.to(p.z):v.curve.to(p.at),e=(X-x)**2+(Y-y)**2;
     if(e<d-1e-6&&(ring||inside([X,Y],box.curve))){d=e;best=p}
   }
-  if(best&&!same(best,P)) choose(best);
+  return best;
 }
+function tap(x,y){const p=closest(x,y);if(p&&!same(p,P)) choose(p)}
 $('#stage').addEventListener('pointerdown',e=>{
   if(hold||e.button!==0) return;
   const [x,y]=at(e),knob=e.target.closest('.knob');
   if(!knob&&e.target.closest('button')) return;
   const what=knob||inside([x,y],box.ab)?'ab':!E.D?null:inside([x,y],box.digits)?'digits':null;
-  if(!what){if(E.D) tap(x,y);return}
+  if(!what){ // (on the curve a finger may also move the picture: a tap counts when it ends)
+    if(inside([x,y],box.curve)) down=down?{}:{x,y,id:e.pointerId};
+    else if(E.D) tap(x,y);
+    return;
+  }
   const q=v.ab.to([E.a,E.b]),near=what==='ab'&&Math.hypot(q[0]-x,q[1]-y)<20;
   hold={what,id:e.pointerId,dx:near?q[0]-x:0,dy:near?q[1]-y:0};
   $('#stage').setPointerCapture(e.pointerId);
   drag(x,y);
 });
 $('#stage').addEventListener('pointermove',e=>{if(hold&&hold.id===e.pointerId) drag(...at(e))});
+$('#stage').addEventListener('pointerup',e=>{
+  if(down&&down.id===e.pointerId&&E.D&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6) tap(down.x,down.y);
+  if(e.isPrimary) down=null;
+});
+$('#stage').addEventListener('pointercancel',()=>{down=null});
 $('#stage').addEventListener('pointerup',e=>{if(hold&&hold.id===e.pointerId) drag(...at(e))});
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) $('#stage').addEventListener(ev,e=>{if(hold&&hold.id===e.pointerId) hold=null});
 $('#kab').addEventListener('keydown',e=>{
@@ -246,7 +272,7 @@ function fitAll(){ // (also measures the places of the pictures)
     const r=$('#'+k).getBoundingClientRect();
     box[k]={x:r.left,y:r.top,w:r.width,h:r.height};
   }
-  v=views(E,box);put();write();dirty=moved=true;
+  v=views(E,box);aim();put();write();dirty=moved=true;
 }
 function scene(){
   return {w,h,dpr,E,box,v,points,gens,d:E.d,rank,z:P?.z,n,list:W?.x,height:W?W.h[1]:0,exact:k=>W?W.x[k-1]:1};
