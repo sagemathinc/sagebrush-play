@@ -100,7 +100,7 @@ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 // The marks on the axes: multiples of `up`, or of 1/`down` (a power of 2), about a finger's width apart; [number, place]
 function ticks(b,cv){
   let up=1,down=1;
-  if(cv.s<34) up=[2,5,10,20,50,100].find(n=>n*cv.s>=34)||200;
+  if(cv.s<34) up=[2,5,10,20,50,100,200,500,1000,2000,5000,10000].find(n=>n*cv.s>=34)||20000;
   while(cv.s/down>110) down*=2;
   const step=cv.s*up/down,list=(from,to)=>{const l=[];for(let i=Math.ceil(from/step);i*step<=to;i++) if(i) l.push(i);return l};
   return {up:down>1?0:up,down,x:list(b.x-cv.x,b.x+b.w-cv.x).map(i=>[i,cv.x+i*step]),y:list(cv.y-b.y-b.h,cv.y-b.y).map(i=>[i,cv.y-i*step])};
@@ -137,7 +137,36 @@ export function base(c,s){
     c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.arc(x,y,11,0,TAU);c.stroke();
     if(E.kind==='point'){c.fillStyle='#fff';c.beginPath();c.arc(x,y,4,0,TAU);c.fill()}
   }
-  grid(c,s);
+  if(s.fam.kind==='ab') grid(c,s);else family(c,s.fam);
+}
+
+// The isogeny classes up to N, or the twists of one curve, in their order, coloured by the rank;
+// for the twists also the running shares of rank 0 and rank 1 along the order, beside 1/2.
+function family(c,f){
+  const R=Math.max(1.2,Math.min(5.5,f.p*.36)),seen=[0,0,0,0,0],share=[[],[]];
+  for(let i=0;i<f.n;i++){
+    const k=f.r(i),q=f.to(i);
+    c.beginPath();c.arc(...q,R,0,TAU);
+    if(k==='?'){c.strokeStyle='#aeb6ff';c.lineWidth=1.1;c.stroke()}else{c.fillStyle=ranks[k];c.fill();seen[+k]++}
+    for(const j of [0,1]) share[j].push(seen[j]/(i+1));
+  }
+  const q=f.to(f.sel);
+  c.strokeStyle='#070813';c.lineWidth=4;c.beginPath();c.arc(...q,R+4.5,0,TAU);c.stroke();
+  c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+  const g=f.chart;
+  if(!g) return;
+  const X=i=>g.x+g.w*i/(f.n-1),Y=u=>g.y+g.h*(1-u);
+  c.save();c.strokeStyle='#aeb6ff40';c.lineWidth=1;line(c,[g.x,g.y+g.h],[g.x+g.w,g.y+g.h]);line(c,[g.x,g.y],[g.x,g.y+g.h]);
+  c.strokeStyle='#ffffffaa';c.setLineDash([4,4]);line(c,[g.x,Y(.5)],[g.x+g.w,Y(.5)]);c.setLineDash([]);
+  c.lineWidth=2;c.lineJoin='round';
+  for(const j of [0,1]){c.strokeStyle=ranks[j]==='#59629a'?'#8f98d6':ranks[j];line(c,...share[j].map((u,i)=>[X(i),Y(u)]))}
+  c.strokeStyle='#ffffff80';c.lineWidth=1;line(c,[X(f.sel),g.y],[X(f.sel),g.y+g.h]);
+  for(const j of [0,1]){const u=share[j][f.sel];c.fillStyle=j?ranks[1]:'#8f98d6';c.beginPath();c.arc(X(f.sel),Y(u),3,0,TAU);c.fill()}
+  c.restore();
+  label(c,'1/2',[g.x+g.w-2,Y(.5)-9],'#c9cce2','right','14px ');
+  // how many of the first ones have rank 0, rank 1
+  const k=f.sel+1,c0=Math.round(share[0][f.sel]*k),c1=Math.round(share[1][f.sel]*k);
+  label(c,c0+'/'+k,[g.x+16,g.y+8],'#8f98d6','left','14px ');label(c,c1+'/'+k,[g.x+16,g.y+25],ranks[1],'left','14px ');
 }
 
 const diamond=(c,[x,y],r)=>{c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fill();c.stroke()};
