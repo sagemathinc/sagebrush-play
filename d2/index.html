@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#10201f">
+<title>Two shears and a rounding</title>
+<link rel="icon" href="data:,">
+<link rel="modulepreload" href="map.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<div id="safe"></div>
+<div id="stage" tabindex="0" role="application" aria-label="Two trays, exact above and rounded below. Drag to move the beads, or use the arrow keys; Backspace undoes."></div>
+<div class="side" id="up"><p class="tag ex">exact</p><p class="num"><math><mi>x</mi><mo>=</mo></math> <span id="x">0.28</span></p><p class="note" id="places">2 decimals</p></div>
+<div class="side" id="low"><p class="tag ro">rounded</p><p class="num"><math><mover><mi>x</mi><mo>~</mo></mover><mo>=</mo></math> <span id="short">0.28</span></p>
+  <p class="note">to <math><mi>D</mi><mo>=</mo></math> <output id="digits">2</output> <span id="digitword">significant digits</span></p><p class="dial"><button id="less" aria-label="One digit less">−</button><button id="more" aria-label="One digit more">+</button></p></div>
+<div id="panel">
+  <p id="finger"><span>finger from</span><math><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></math><span>to</span><math><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></math></p>
+  <div id="rules">
+  <div class="rule" id="rulex">
+    <p class="law"><math><mi>x</mi><mo>←</mo><mi>x</mi><mo class="sign">+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mspace width="0.15em"></mspace><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></math></p>
+    <p class="ex"><math id="ex"><mn></mn><mo>+</mo><mn></mn><mo>·</mo><mn></mn><mo>=</mo><mn></mn></math></p>
+    <p class="ro"><math id="rx"><mn></mn><mo>+</mo><mn></mn><mo>·</mo><mn></mn><mo>=</mo><mn></mn><mo>→</mo><mn></mn></math></p>
+  </div>
+  <div class="rule" id="ruley">
+    <p class="law"><math><mi>y</mi><mo>←</mo><mi>y</mi><mo class="sign">+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mspace width="0.15em"></mspace><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo></math></p>
+    <p class="ex"><math id="ey"><mn></mn><mo>+</mo><mn></mn><mo>·</mo><mn></mn><mo>=</mo><mn></mn></math></p>
+    <p class="ro"><math id="ry"><mn></mn><mo>+</mo><mn></mn><mo>·</mo><mn></mn><mo>=</mo><mn></mn><mo>→</mo><mn></mn></math></p>
+  </div>
+  </div>
+  <p id="cdef"><math><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>d</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mn>4</mn><mo>·</mo><mi>dist</mi><mo form="prefix" stretchy="false">(</mo><mi>d</mi><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="normal">ℤ</mi><mo form="postfix" stretchy="false">)</mo></math><span>all mod 1</span></p>
+  <p id="stretch"><math><mo form="prefix" stretchy="false">‖</mo><mi>D</mi><mi>F</mi><mo form="postfix" stretchy="false">‖</mo><mo>=</mo><mn id="sigma">1</mn></math><span>max error growth<span class="more">, all steps</span></span></p>
+  <p id="say" role="status">Drag in a tray, then undo.</p>
+</div>
+<div id="bar"><span id="many" role="group" aria-label="Number of beads"><button class="n" aria-pressed="true">1</button><button class="n" aria-pressed="false">4</button><button class="n" aria-pressed="false">16</button><span>beads</span></span><button id="back">Undo</button><button id="info" aria-label="The exact statement" aria-expanded="false">i</button></div>
+<section id="exact" hidden aria-label="The exact statement"><div id="top"><span>The exact statement</span><button id="close" aria-label="Close">×</button></div>
+<div id="text">
+  <h2>What is computed</h2>
+  <p>A bead is a point <math><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></math> of the torus <math><msup><mrow><mo form="prefix" stretchy="false">(</mo><mi mathvariant="normal">ℝ</mi><mo>/</mo><mi mathvariant="normal">ℤ</mi><mo form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></math>, written with <math><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>≤</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>; <math><mi>x</mi></math> runs to the right, <math><mi>y</mi></math> down, and <math><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></math> is the middle of the tray. All arithmetic is mod 1.</p>
+  <p>The way of the finger is cut into steps, about 0.1 long. A step goes from <math><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></math> to <math><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo></math>, all four of them multiples of 1/100, and acts on every bead by</p>
+  <p class="big"><math><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mspace width="0.15em"></mspace><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></math></p>
+  <p class="big"><math><mi>y</mi><mo>←</mo><mi>y</mi><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mspace width="0.15em"></mspace><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo></math></p>
+  <p>in this order, where <math><mi>c</mi><mo form="prefix" stretchy="false">(</mo><mi>d</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mn>4</mn><mo>·</mo><mi>dist</mi><mo form="prefix" stretchy="false">(</mo><mi>d</mi><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="normal">ℤ</mi><mo form="postfix" stretchy="false">)</mo></math>; dist is the distance to the nearest multiple of ½. So <math><mi>c</mi></math> is 1 on <math><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="normal">ℤ</mi></math>, 0 halfway between, and linear in between. So a bead at a point of <math><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mrow><mo form="prefix" stretchy="false">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="normal">ℤ</mi><mo form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup></math> moves with the finger.</p>
+  <p>Each line is a shear: the first adds to <math><mi>x</mi></math> something that depends on <math><mi>y</mi></math> only, the second the other way round. So a step is a piecewise affine homeomorphism of the torus that preserves area, and its inverse is the same two lines in the opposite order with minus. Undo applies the inverses, last step first.</p>
+  <h2>The two trays</h2>
+  <p><b class="ex">Exact.</b> Every coordinate is a finite decimal: <math><mi>x</mi></math> has at most 4 more decimals after each step. The engine keeps all of them as whole numbers, so Undo returns every bead to its start exactly. What is shown as <math><mi>x</mi></math> is the first coordinate of the ringed bead, with as many decimals as there is room for (dots stand for the rest); the line below it counts them all.</p>
+  <p><b class="ro">Rounded.</b> The same two lines, but the start and the result of each line, <math><mi>t</mi></math>, are replaced by <math><msub><mi>fl</mi><mi>D</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></math>, the nearest number with <math><mi>D</mi></math> significant decimal digits (a tie goes away from 0), as in floating point arithmetic. For <math><mi>D</mi><mo>&gt;</mo><mn>3</mn></math>, and on very narrow screens, the page leaves out the sum before rounding. Its first coordinate is called <math><mover><mi>x</mi><mo>~</mo></mover></math>.</p>
+  <h2>The grid in the lower tray</h2>
+  <p>It is the set of points the rounded beads can occupy, drawn for <math><mi>D</mi><mo>≤</mo><mn>2</mn></math>. With <math><mi>D</mi><mo>=</mo><mn>2</mn></math> a coordinate of size at least 1/10 is a multiple of 1/100; between 1/100 and 1/10 it is a multiple of 1/1000, and so on. So the grid is ten times finer in the two strips <math><mo form="prefix" stretchy="false">|</mo><mi>x</mi><mo form="postfix" stretchy="false">|</mo><mo>&lt;</mo><mn>0.1</mn></math> and <math><mo form="prefix" stretchy="false">|</mo><mi>y</mi><mo form="postfix" stretchy="false">|</mo><mo>&lt;</mo><mn>0.1</mn></math>: there it shows as an even tint for <math><mi>D</mi><mo>=</mo><mn>2</mn></math>.</p>
+  <p>Undo can fail for two reasons. The spacing changes: where <math><mo form="prefix" stretchy="false">|</mo><mi>x</mi><mo form="postfix" stretchy="false">|</mo></math> or <math><mo form="prefix" stretchy="false">|</mo><mi>y</mi><mo form="postfix" stretchy="false">|</mo></math> passes 0.1, 0.01, ..., two points can be rounded to the same one, and then no inverse exists. And ties: <math><mn>0.30</mn><mo>+</mo><mn>0.005</mn><mo>→</mo><mn>0.31</mn></math>, but <math><mn>0.31</mn><mo>−</mo><mn>0.005</mn><mo>→</mo><mn>0.31</mn></math> again. If instead the displacement were rounded to a fixed number of decimals, each line would permute a uniform lattice, and Undo would return every bead exactly.</p>
+  <h2>How an error grows</h2>
+  <p>Let <math><mi>F</mi></math> be the composition of all steps on the way out. On the pieces where it is affine, its derivative at the ringed bead is a product of matrices</p>
+  <p class="big"><math><mrow><mo form="prefix">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mo>±</mo><mn>4</mn><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo form="postfix">)</mo></mrow></math> and <math><mrow><mo form="prefix">(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mo>±</mo><mn>4</mn><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo form="postfix">)</mo></mrow></math></p>
+  <p>so its determinant is 1 and its singular values are <math><mi>σ</mi></math> and <math><mn>1</mn><mo>/</mo><mi>σ</mi></math>, with</p>
+  <p class="big"><math><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>T</mi><mo>+</mo><msqrt><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow></msqrt></mrow><mn>2</mn></mfrac></math></p>
+  <p>where <math><mi>T</mi></math> is the sum of the squares of the four entries. The page shows <math><mo form="prefix" stretchy="false">‖</mo><mi>D</mi><mi>F</mi><mo form="postfix" stretchy="false">‖</mo><mo>=</mo><mi>σ</mi></math>. To first order an error <math><mi>e</mi></math> at the turning point becomes <math><mi>D</mi><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>e</mi></math> at home, and its length is at most <math><mi>σ</mi><mo form="prefix" stretchy="false">|</mo><mi>e</mi><mo form="postfix" stretchy="false">|</mo></math>. Errors made on the way add to this. At a corner of <math><mi>c</mi></math> the derivative from the right is taken.</p>
+  <h2>What is exact here</h2>
+  <p>Exact, by the engine, in whole numbers: both trays, all numbers shown (cut off where dots stand, never rounded), the entries of <math><mi>D</mi><mi>F</mi></math>, that its determinant is 1, and that the undone exact beads equal their starts. Only drawn, in floating point: the beads between two steps, and until the engine has answered.</p>
+  <h2>Parameters</h2>
+  <p>On the page: <math><mi>D</mi></math> from 1 to 10, and 1, 4 or 16 beads (tap one to put the ring on it). Fixed here: the period ½ and the shape of <math><mi>c</mi></math>, the 1/100 of the finger's corners, the starts.</p>
+</div></section>
+<script type="module" src="main.js"></script>
+</body>
+</html>
