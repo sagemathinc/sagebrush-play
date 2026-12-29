@@ -1,4 +1,4 @@
-import {primes,curve,same} from './curve.js';
+import {primes,curve,same,direction} from './curve.js';
 import {views,base,live,inside,path} from './draw.js';
 import {exact} from './exact.js';
 
@@ -28,20 +28,21 @@ function write(){
   text('#N',E.N);structure('#g',E.m,E.n);
   if(bad){
     text('#where',(E.kind==='cusp'?'Cusp at ':'Node at ')+pair(E.bad)+(E.kind==='cusp'?'':E.kind==='split'?', split':', nonsplit'));
-    text('#smooth','Z/'+E.n);
+    text('#smooth',E.n);
   }else{
     text('#t',int(E.t));text('#j',int(E.j));text('#kind',E.t===0?'supersingular':'ordinary');
     show('#pit',E.t!==0);text('#pis',E.t>0?'−':'+');text('#pin',Math.abs(E.t)===1?'':Math.abs(E.t));
   }
   text('#pairs',p*p-p);
   text('#P',pair(P));text('#o',walk.length);show('#gen',walk.length===E.N);
-  text('#P2',pair(P));text('#Q2',pair(Q));text('#R2',pair(E.add(P,Q)));
-  const l=E.slope(P,Q);show('#slope',l!==null);text('#l',l===null?'':int(l));
-  text('#N2',T.N);structure('#h',T.m,T.n);text('#smooth2','Z/'+T.n);
+  text('#P2',pair(P));text('#Q2',pair(Q));const R=E.add(P,Q);text('#R2',pair(R));text('#third',pair(R&&[R[0],-R[1]]));show('#mirror',!!R);
+  const l=E.slope(P,Q);show('#slope',l!==null);show('#upright',l===null);show('#tangent',same(P,Q));text('#l',l===null?'':int(l));
+  const [u,w]=direction(E,l);show('#frac',l!==null&&u!==1);text('#fr',int(w)+'/'+u); // the direction that is drawn: λ = w/u
+  text('#N2',T.N);structure('#h',T.m,T.n);text('#smooth2',T.n);
   text('#dm',E.d<0?'−':'');text('#dn',E.d<0?'':E.d);
   show('#ta',a!==0);text('#tas',a<0?'−':'+');text('#tan',Math.abs(a)===1?'':Math.abs(a));show('#tb',b!==0);text('#tbs',b<0?'−':'+');text('#tbn',Math.abs(b));
   show('#one',E.m===1);show('#two',E.m>1);
-  text('#G',pair(E.G));text('#G1',pair(E.G));text('#G2',pair(E.H));
+  text('#G',pair(E.G));text('#len',E.n);text('#all',2*p+2);text('#G1',pair(E.G));text('#G2',pair(E.H));
   $('#less').disabled=p===primes[0];$('#more').disabled=p===primes.at(-1);
   tell();sheet();
 }
@@ -80,6 +81,7 @@ const spot=P=>P?v.curve.to(P):v.O;
 function put(){
   v=views(E,box);
   place('ab',v.ab.to([E.a,E.b]));
+  $('#ab p').style.top=Math.max(0,v.ab.y-v.ab.s*E.p/2-box.ab.y-28)+'px';
   for(const [k,p] of [['P',P],['Q',Q]]){knobs[k].classList.toggle('off',mode==='twist'||(k==='Q'&&mode!=='sum'));place(k,spot(p))}
 }
 function moved(){walk=E.multiples(P);inP=new Set(walk.map(E.word));step=1;clock=0;along=0;put();write();say();dirty=true}
@@ -109,7 +111,8 @@ function inGroup(x,y){
   const g=v.group,i=Math.round((x-g.x)/(g.dx||1)),j=g.dy?Math.round((g.y-y)/g.dy):0;
   return E.at[Math.max(0,Math.min(E.m-1,j))][(i%E.n+E.n)%E.n];
 }
-let hold=null;
+let hold=null,next=null;
+function catchUp(){if(hold&&next){const q=next;next=null;drag(...q)}}
 const at=e=>[e.clientX,e.clientY];
 function drag(x,y){
   x+=hold.dx;y+=hold.dy;
@@ -137,8 +140,8 @@ $('#stage').addEventListener('pointerdown',e=>{
   $('#stage').setPointerCapture(e.pointerId);
   drag(x,y);
 });
-$('#stage').addEventListener('pointermove',e=>{if(hold&&hold.id===e.pointerId) drag(...at(e))});
-for(const ev of ['pointerup','pointercancel','lostpointercapture']) $('#stage').addEventListener(ev,e=>{if(hold&&hold.id===e.pointerId) hold=null});
+$('#stage').addEventListener('pointermove',e=>{if(hold&&hold.id===e.pointerId) next=at(e)}); // (done once a frame)
+for(const ev of ['pointerup','pointercancel','lostpointercapture']) $('#stage').addEventListener(ev,e=>{if(hold&&hold.id===e.pointerId){catchUp();hold=null;next=null}});
 
 for(const [k,el] of Object.entries(knobs)) el.addEventListener('keydown',e=>{
   const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
@@ -161,8 +164,9 @@ $('#more').onclick=()=>setP(primes.indexOf(E.p)+1);
 $('#info').onclick=()=>$('dialog').showModal();
 $('#close').onclick=()=>$('dialog').close();
 
+let sharp=2.5,slow=0,was=0; // (fewer pixels if the device is slow)
 function fit(){
-  w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(5e6/(w*h)));
+  w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,sharp,Math.sqrt(5e6/(w*h)));
   for(const c of [canvas,over]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
   for(const k of ['curve','group','traces','ab']){
     const r=$('#'+k).getBoundingClientRect();
@@ -172,7 +176,10 @@ function fit(){
 }
 function frame(t){
   const dt=Math.min(.25,(t-last)/1000);last=t;
+  catchUp();
   const now=dirty;
+  slow=now&&t-was>24&&t-was<400?slow+1:now?Math.max(0,slow-1):slow;was=t;
+  if(slow>9&&sharp>1.4){sharp*=.8;slow=0;fit()}
   if(dirty){dirty=false;base(ink,scene())}
   if(still.matches){if(now) live(glow,scene(),walk,step,null)}
   else if(mode==='sum'){

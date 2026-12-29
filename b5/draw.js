@@ -19,7 +19,7 @@ export function views(E,box){
   v.curve.to=([x,y])=>[v.curve.x+x*s,v.curve.y-y*s];
   v.curve.from=(x,y)=>[(x-v.curve.x)/s,(v.curve.y-y)/s];
   v.O=[v.curve.left+S+(c.w<600?35:44),v.curve.top+22];
-  const g=box.group,dx=Math.min(26,(g.w-40)/(E.n-1||1)),free=g.h-34,dy=E.m>1?Math.min(16,(free-8)/(E.m-1)):0;
+  const g=box.group,dx=Math.min(26,(g.w-54)/(E.n-1||1)),free=g.h-34,dy=E.m>1?Math.min(16,(free-8)/(E.m-1)):0;
   v.group={dx,dy,x:g.x+(g.w-dx*(E.n-1))/2,y:g.y+28+free/2+dy*(E.m-1)/2};
   v.group.to=([i,j])=>[v.group.x+i*dx,v.group.y-j*dy];
   // the plane of T, with the bars over T = t/2: a bar's height is N(t)·π/(p-1) in the plane's unit
@@ -61,6 +61,7 @@ function points(c,{E,v,box,inP,mode},wide){
   const twist=mode==='twist',list=twist?E.other:E.all;
   if(!wide) for(const P of list) for(const i of [-1,0,1]) for(const j of [-1,0,1]) if(i||j){ // the square repeated: the torus
     const q=cv.to([P[0]+i*p,P[1]+j*p]);
+    if(Math.hypot(q[0]-v.O[0],q[1]-v.O[1])<22) continue;
     if(q[0]<box.curve.x-9||q[0]>box.curve.x+box.curve.w+9||q[1]<box.curve.y-9||q[1]>box.curve.y+box.curve.h+9) continue;
     c.globalAlpha=.22;c.fillStyle=twist?colors.other:color(E,P);dot(c,q,r*.9);
   }
@@ -129,6 +130,7 @@ export function base(c,s){
   c.fillStyle='#fff';dot(c,v.O,4);c.strokeStyle='#ffffff88';c.lineWidth=1;ring(c,v.O,8.5);
   label(c,'O',[v.O[0],v.O[1]+23],'#fff','center','italic 19px ');
 
+  if(mode!=='twist'){const [x,y]=v.group.to([0,0]);label(c,'O',[x-14,y],'#c9cce2','center','italic 16px ')}
   if(mode==='sum'){mark(c,s,R,'P+Q',colors.R,1);mark(c,s,Q,'Q',colors.Q,1)}
   if(mode!=='twist') mark(c,s,P,'P',colors.P,-1);
   traces(c,s);
@@ -193,9 +195,18 @@ function traces(c,{E,v,box,mode}){
   c.globalAlpha=1;
   c.strokeStyle='#d9b8ff';c.lineWidth=2;c.beginPath();c.arc(g.x,g.y,g.R*g.s,Math.PI,TAU);c.stroke();
   for(const s of [-1,1]) line(c,[g.x+s*g.R*g.s,g.y-4],[g.x+s*g.R*g.s,g.y+4]);
-  label(c,'0',[g.x,g.y+13],'#c9cce2','center','16px ');
-  label(c,'−2√'+p,[g.x-g.R*g.s+8,g.y+13],'#c9cce2','center','16px ');
-  label(c,'2√'+p,[g.x+g.R*g.s-6,g.y+13],'#c9cce2','center','16px ');
+  // under the axis: the ends, 0 and the current t (what would touch it is left out)
+  const now=E.bad?null:to([E.t/2,0])[0],free=(x,d)=>now===null||Math.abs(x-now)>d,q=g.R*g.s;
+  if(now===null||free(g.x,36)) label(c,'0',[g.x,g.y+13],'#c9cce2','center','16px ');
+  const end=(s,x)=>{ // ±2√p, with its bar
+    if(!free(x,32)) return;
+    label(c,s+p,[x,g.y+13],'#c9cce2','center','16px ');
+    const all=c.measureText(s+p).width,n=c.measureText(String(p)).width;
+    c.strokeStyle='#c9cce2';c.lineWidth=1;line(c,[x+all/2-n,g.y+6.2],[x+all/2+1,g.y+6.2]);
+  };
+  end('−2√',g.x-q+9);end('2√',g.x+q-6);
+  const roomy=free(g.x-q+9,46)&&free(g.x+q-6,46);
+  if(now!==null) label(c,(roomy?'t = ':'')+String(E.t).replace('-','−'),[Math.max(b.x+16,now),g.y+13],colors.P,'center','17px ');
   if(!E.bad){
     // (written outside the circle, but not over the edge)
     const beside=(q,t)=>[q[0]+(t<0?-1:1)*(Math.abs(q[0]-g.x)>g.R*g.s-20?-4:14),q[1]-(Math.abs(q[0]-g.x)>g.R*g.s-20?18:13)];
@@ -225,7 +236,8 @@ function plane(c,{E,v,box,mode}){
   label(c,'a',[g.x+S/2-9,g.y+12],'#fff');label(c,'b',[g.x+10,g.y-S/2+11],'#fff');
   if(mode==='twist'){
     const q=[F.c(E.a*E.d**2),F.c(E.b*E.d**3)];
-    pearl(c,g.to(q),colors.other,6);
+    const [x,y]=g.to(q),up=E.b-q[1];
+    pearl(c,[x,y],colors.other,6);label(c,'E′',[x+(x>g.x?-19:19),y+(up<0?-6:8)],colors.other,'center','italic 17px ');
   }
   pearl(c,g.to([E.a,E.b]),'#ffd98f',8);
 }
