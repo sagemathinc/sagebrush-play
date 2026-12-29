@@ -1,20 +1,12 @@
-// The camera, and floating-point numbers for the picture and for the moment before the engine answers.
-export function camera(turn,tilt){
-  const [a,b,s,c]=[Math.cos(turn),Math.sin(turn),Math.sin(tilt),Math.cos(tilt)];
-  return {turn,tilt,R:[a,b,0],U:[-c*b,c*a,s],N:[s*b,-s*a,c]};
-}
-const dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
-export const project=(cam,X)=>[dot(X,cam.R),dot(X,cam.U)];
-// the point of the plane z = 0 that is seen at (u,v)
-export function onPlane({turn,tilt},[u,v]){
-  const w=v/Math.cos(tilt),a=Math.cos(turn),b=Math.sin(turn);
-  return [u*a-w*b,u*b+w*a];
-}
+// Floating-point numbers for the picture and for the moment before the engine answers.
+const plus=(p,q,s)=>p.map((x,i)=>x+s*q[i]);
 export function level(kind,points,x,y,z=0){
   const d=points.map(([a,b])=>Math.hypot(x-a,y-b,z));
   return kind===0?d.reduce((s,t)=>s*t,1):kind===1?d.reduce((s,t)=>s+1/t,0):d.reduce((s,t)=>s+t,0);
 }
 const inside=(kind,points,c,x,y,z)=>{const f=level(kind,points,x,y,z);return kind===1?f>=c:f<=c};
+// every point of the solid has at most this distance from one of the points
+export const radius=(kind,n,c)=>kind===0?c**(1/n):kind===1?n/c:c/n;
 // largest distance from the origin at which the surface was found, on rays from the points
 export function extent(kind,points,c){
   let far=.3;
@@ -25,6 +17,22 @@ export function extent(kind,points,c){
     if(r>.02) far=Math.max(far,Math.hypot(a+r*u,b+r*v,r*w)*1.04);
   }
   return far;
+}
+// where the ray eye + k dir (dir of any length) meets the plane z = 0, if in front of the eye
+export function ground({eye,dir}){
+  const k=-eye[2]/dir[2];
+  return k>0&&k<1e6?plus(eye,dir,k):null;
+}
+// where the ray first meets the surface: steps that can't cross it, as in the picture
+export function meet(kind,points,c,{eye,dir}){
+  const n=points.length,l=Math.hypot(...dir),v=dir.map(x=>x/l),sign=inside(kind,points,c,...eye)?-1:1;
+  for(let k=0,i=0;i<600&&k<80;i++){
+    const X=plus(eye,v,k),d=points.map(([a,b])=>Math.max(1e-9,Math.hypot(X[0]-a,X[1]-b,X[2]))),f=level(kind,points,...X),b=d.reduce((s,t)=>s+1/t,0);
+    const s=kind===0?(sign>0?1-c/f:Math.log(c/f))/b:kind===1?Math.min(...d)*(sign>0?1-f/c:f/c-1):sign*(f-c)/n;
+    if(s<1e-5) return X;
+    k+=s;
+  }
+  return null;
 }
 const mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],over=([a,b],[c,d])=>{const n=c*c+d*d||1e-300;return [(a*c+b*d)/n,(b*c-a*d)/n]};
 // critical points w of P(w) = (w-p_1)...(w-p_n), each with |P(w)| (simultaneous iteration on P')

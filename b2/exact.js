@@ -1,9 +1,11 @@
 import {engine} from '../engine.js';
 
-// Points p_i = (X_i, Y_i)/100 and the constant c = C/100, all integers.
-const setup=`
+// Points p_i = (X_i, Y_i)/10000 and the constant c = C/10000, all integers.
+export async function exact(){
+  const sb=await engine({sage:false,setup:`
 from fractions import Fraction as F
 from math import sqrt, floor
+UNIT=10000
 
 def mul(x,y): return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0])
 def add(x,y): return (x[0]+y[0],x[1]+y[1])
@@ -54,7 +56,7 @@ def outside(r,T):
 
 def product(points,C):
     # pieces of |P(w)| <= c: 1 + the critical points w of P with |P(w)| > c
-    n=len(points); P=[(1,0)]  # lowest coefficient first, unit 1/100
+    n=len(points); P=[(1,0)]  # lowest coefficient first, unit 1/UNIT
     for x,y in points:
         Q=[(0,0)]+P
         for i,a in enumerate(P): Q[i]=add(Q[i],mul((-x,-y),a))
@@ -67,17 +69,17 @@ def product(points,C):
         A=times(A,W)
         for i in range(m): A[i][i]=add(A[i][i],a)
     r=charpoly(A)[::-1]  # the product of t - P(w) over the critical points w
-    T=F(C*100**(n-1))
+    T=F(C*UNIT**(n-1))
     k,odd=outside(r,T)
     if not odd: return [k+1,'']
-    e=F(1,2**2000)
+    e=F(1,2**3500)  # less than the distance of |P(w)| from c if they differ
     low,high=outside(r,T*(1-e))[0],outside(r,T*(1+e))[0]
     return [high+1,'' if low==high else 'touch']
 
 def potential(points,C):
     # pieces of {1/d_1 + ... >= c}. Each contains a p_i (maximum principle), and the solid shrinks to its slice z = 0,
     # so it is enough to know which p_i are joined there. Squares of the plane: surely in, surely out, or not known.
-    c=C/100; q=[(x/100,y/100) for x,y in points]; n=len(q)
+    c=C/UNIT; q=[(x/UNIT,y/UNIT) for x,y in points]; n=len(q)
     B=max(max(abs(x),abs(y)) for x,y in q)+n/c+.01
     state={}; active=[(0,i,j) for i in range(4) for j in range(4)]; size=B/2
     def leaf(k,i,j):
@@ -116,7 +118,7 @@ def potential(points,C):
 
 def ellipsoid(points,C):
     # {d_1 + ... <= c} is convex: one piece, a point, or empty
-    c=C/100; q=[(x/100,y/100) for x,y in points]; n=len(q)
+    c=C/UNIT; q=[(x/UNIT,y/UNIT) for x,y in points]; n=len(q)
     S=lambda x,y: sum(sqrt((x-a)**2+(y-b)**2) for a,b in q)
     best=min((S(*p),p) for p in q); x,y=sum(a for a,b in q)/n+1e-7,sum(b for a,b in q)/n+2e-7
     for i in range(4000):
@@ -136,9 +138,7 @@ def ellipsoid(points,C):
 
 def pieces(kind,points,C): return [product,potential,ellipsoid][kind](points,C)
 
-ready=pieces(0,[[0,0],[100,5],[7,120]],100),pieces(1,[[0,0],[100,5]],300)
-`;
-export async function exact(){
-  const sb=await engine({sage:false,setup});
+ready=pieces(0,[[0,0],[10000,500],[700,12000]],10000),pieces(1,[[0,0],[10000,500]],30000)
+`});
   return (kind,points,C)=>sb.compute('pieces(kind,points,C)',{vars:{kind,points,C},onlyLatest:true});
 }
