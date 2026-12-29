@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>Products and sums of distances in space</title>
+<link rel="modulepreload" href="glass.js">
+<link rel="modulepreload" href="space.js">
+<link rel="modulepreload" href="exact.js">
+<link rel="modulepreload" href="../engine.js">
+<style>
+* {box-sizing:border-box}
+html {background:#070813;color:#f6f4ff;font:16px/1.35 'STIX Two Text','Times New Roman',Times,serif;font-variant-numeric:lining-nums;color-scheme:dark}
+body {margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas {position:absolute;left:0;top:0;width:100%;height:100%}
+.off {display:none !important}
+.hide {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+p {margin:0}
+math {font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math,serif}
+.big,.f math {math-style:normal}
+.k0,.k1,.k2,.slice {display:none}
+.is0 .k0,.is1 .k1,.is2 .k2 {display:revert}
+.flat .solid,body:not(.flat) .slice {display:none}
+.flat.is0 .slice {display:revert}
+.m2 .n3,.m2 .n4,.m2 .n5,.m3 .n4,.m3 .n5,.m4 .n5 {display:none}
+.p1 {--p:#ffd9a0}.p2 {--p:#9fe8ff}.p3 {--p:#ffb3d6}.p4 {--p:#b9f5bd}.p5 {--p:#d3c1ff}
+#stage {position:absolute;inset:0;display:grid;touch-action:none;cursor:grab;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(12px,env(safe-area-inset-bottom)) env(safe-area-inset-left);
+ grid-template:"head" auto "scene" 1fr "foot" auto / 100%}
+#stage:active {cursor:grabbing}
+#head {grid-area:head;padding:12px 14px 0 16px;pointer-events:none;position:relative}
+h1 {font-weight:400;font-size:27px;line-height:1.1;margin:0 50px 4px 0;white-space:nowrap;min-height:42px;display:flex;align-items:center}
+.c {color:#ffd98f}
+#dist {font-size:19px;line-height:27px;white-space:nowrap}
+#dist p {color:var(--p)}
+#what {font-size:16.5px;color:#c9cce2;margin-top:3px}
+#info {position:absolute;right:14px;top:10px}
+#scene {grid-area:scene;position:relative;min-height:0;pointer-events:none}
+#cut {position:absolute;right:12px;bottom:6px;width:74px;height:42px;border-radius:21px;font-size:18px}
+#foot {grid-area:foot;padding:0 16px;pointer-events:none}
+output {display:block;font-size:26px;line-height:1.15}
+#why {font-size:16.5px;line-height:23px;color:#c9cce2;min-height:46px}
+.row {display:flex;align-items:center;gap:8px;margin-top:8px}
+#cval {font-size:20px;color:#ffd98f;width:86px;flex:none}
+#slider {position:relative;flex:1;height:42px;pointer-events:auto;touch-action:none;cursor:pointer}
+#slider::before {content:'';position:absolute;left:0;right:0;top:20px;height:3px;border-radius:2px;background:#ffffff38}
+#dot {position:absolute;top:8px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#ffd98f 55%,#b77f45);box-shadow:0 0 12px #ffd98f88}
+button {color:inherit;font:inherit;border:1px solid #fff3e540;background:#161a33cc;border-radius:50%;padding:0;cursor:pointer;display:grid;place-content:center;pointer-events:auto;width:42px;height:42px;flex:none}
+button[aria-pressed=true] {background:#ffd98f;color:#15131f;border-color:#ffd98f}
+button:disabled {opacity:.35}
+button:focus-visible,#slider:focus-visible {outline:2px solid #ffedbb;outline-offset:2px}
+#info,#close {font:italic 23px/1 'Times New Roman',Times,serif}
+.kind {width:54px;border-radius:21px;font-size:17px}
+#k1 {width:68px}
+#many {margin:0 0 0 auto;font-size:17px;text-align:center}
+.pearl {position:absolute;left:-23px;top:-23px;width:46px;height:46px;border:0;background:none;touch-action:none;cursor:grab}
+.pearl::before {content:'';position:absolute;border-radius:50%;inset:15px;background:radial-gradient(circle at 32% 24%,#fff,var(--p) 50%,#8f6a62);box-shadow:0 0 0 1px #ffffffcc,0 0 13px 2px var(--p)}
+.pearl math {position:absolute;left:35px;top:-1px;padding:0 8px 3px 5px;border-radius:9px;background:#0a0c20b0;font-size:19px;color:var(--p)}
+.m5 .m5no {display:none}
+.cross {position:absolute;left:-9px;top:-9px;width:18px;height:18px;pointer-events:none;color:#8f95bd}
+.cross.out {color:#fff}
+.label {position:absolute;left:0;top:0;font-style:italic;font-size:18px;color:#c9cce2;pointer-events:none}
+#hint {position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:16.5px;color:#ffd98f;pointer-events:none;transition:opacity .6s}
+svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.5}
+dialog {background:#10132af7;color:inherit;margin:auto;border:1px solid #ffffff2a;border-radius:22px;padding:24px 22px 28px;width:min(620px,94vw);max-height:88dvh;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+dialog::backdrop {background:#040514b3}
+dialog h2 {font-size:25px;font-weight:400;margin:0 50px 8px 0}
+dialog h3 {font-size:18px;font-weight:600;margin:20px 0 4px;color:#ffd98f}
+dialog p {font-size:16.5px;line-height:1.5;margin:7px 0;color:#dfe0ee;overflow-wrap:anywhere}
+dialog .n {white-space:nowrap}
+dialog p.f {text-align:center;margin:10px 0;overflow-x:auto;overflow-y:hidden;font-size:18px;color:#fff}
+#close {position:absolute;top:16px;right:14px}
+#none {position:absolute;top:40%;padding:0 32px}
+@media (max-height:770px) {#dist {font-size:18px;line-height:24px}#head {padding-top:6px}output {font-size:22px}.row {margin-top:2px}#why {font-size:16px;line-height:21px;min-height:42px}}
+@media (min-aspect-ratio:1/1) {
+ #stage {grid-template:"head scene" auto "foot scene" 1fr / minmax(370px,34%) 1fr}
+ #foot {align-self:end}
+}
+@media (min-aspect-ratio:1/1) and (min-height:600px) {h1 {font-size:36px;min-height:60px}#dist {font-size:23px;line-height:34px}#why,#what {font-size:19px;line-height:27px}#head {padding:28px 20px 0 28px}#foot {padding:0 28px 20px}output {font-size:34px}}
+</style>
+</head>
+<body class="is0 m3">
+<canvas aria-hidden="true"></canvas>
+<main id="stage">
+<button class="pearl n1 p1" id="p1" aria-label="Point p1: move with the arrow keys"><math><msub><mi>p</mi><mn>1</mn></msub></math></button>
+<button class="pearl n2 p2" id="p2" aria-label="Point p2: move with the arrow keys"><math><msub><mi>p</mi><mn>2</mn></msub></math></button>
+<button class="pearl n3 p3" id="p3" aria-label="Point p3: move with the arrow keys"><math><msub><mi>p</mi><mn>3</mn></msub></math></button>
+<button class="pearl n4 p4" id="p4" aria-label="Point p4: move with the arrow keys"><math><msub><mi>p</mi><mn>4</mn></msub></math></button>
+<button class="pearl n5 p5" id="p5" aria-label="Point p5: move with the arrow keys"><math><msub><mi>p</mi><mn>5</mn></msub></math></button>
+<section id="head" aria-label="The equation">
+<h1><math class="big"><mrow class="k0 solid"><mrow class="n1"><msub><mi>d</mi><mn>1</mn></msub></mrow><mrow class="n2"><msub><mi>d</mi><mn>2</mn></msub></mrow><mrow class="n3"><msub><mi>d</mi><mn>3</mn></msub></mrow><mrow class="n4"><msub><mi>d</mi><mn>4</mn></msub></mrow><mrow class="n5"><msub><mi>d</mi><mn>5</mn></msub></mrow><mo>=</mo><mn class="c">1</mn></mrow><mrow class="k0 slice"><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn class="c">1</mn></mrow><mrow class="k1"><mrow class="n1"><mfrac><mn>1</mn><msub><mi>d</mi><mn>1</mn></msub></mfrac></mrow><mrow class="n2"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>2</mn></msub></mfrac></mrow><mrow class="n3"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>3</mn></msub></mfrac></mrow><mrow class="n4"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>4</mn></msub></mfrac></mrow><mrow class="n5"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>5</mn></msub></mfrac></mrow><mo>=</mo><mn class="c">1</mn></mrow><mrow class="k2"><mrow class="n1"><msub><mi>d</mi><mn>1</mn></msub></mrow><mrow class="n2"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msub><mi>d</mi><mn>2</mn></msub></mrow><mrow class="n3"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msub><mi>d</mi><mn>3</mn></msub></mrow><mrow class="n4"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msub><mi>d</mi><mn>4</mn></msub></mrow><mrow class="n5"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msub><mi>d</mi><mn>5</mn></msub></mrow><mo>=</mo><mn class="c">1</mn></mrow></math></h1>
+<div id="dist">
+<p class="n1 p1"><math><msubsup><mi>d</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo id="s1x" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n1x">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo id="s1y" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n1y">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow class="solid"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></p>
+<p class="n2 p2"><math><msubsup><mi>d</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo id="s2x" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n2x">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo id="s2y" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n2y">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow class="solid"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></p>
+<p class="n3 p3"><math><msubsup><mi>d</mi><mn>3</mn><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo id="s3x" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n3x">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo id="s3y" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n3y">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow class="solid"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></p>
+<p class="n4 p4"><math><msubsup><mi>d</mi><mn>4</mn><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo id="s4x" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n4x">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo id="s4y" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n4y">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow class="solid"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></p>
+<p class="n5 p5"><math><msubsup><mi>d</mi><mn>5</mn><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo id="s5x" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n5x">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo id="s5y" form="infix" lspace="0.18em" rspace="0.18em">−</mo><mn id="n5y">0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow class="solid"><mo form="infix" lspace="0.18em" rspace="0.18em">+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></p>
+</div>
+<p id="what"></p>
+<button id="info" aria-label="Definitions and theorems">i</button>
+</section>
+<section id="scene" aria-label="The surface">
+<p id="hint">Drag a point to move it, or elsewhere to turn</p>
+<button id="cut" aria-pressed="false" aria-label="Show the slice in the plane z = 0"><math><mi>z</mi><mo>=</mo><mn>0</mn></math></button>
+</section>
+<section id="foot" aria-label="Pieces and choices">
+<output id="pieces"></output>
+<div id="why">
+<p class="k0">1 + critical points of <math><mi>P</mi></math> with <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>&gt;</mo><mn class="c">1</mn></math> (white),</p>
+<p class="k0"><math><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mrow class="n1"><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow class="n2"><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mrow class="n3"><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><mrow class="n4"><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow><mrow class="n5"><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mn>5</mn></msub><mo stretchy="false">)</mo></mrow></math><span class="m5no">, <math><mi>w</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>i</mi><mi>y</mi></math></span></p>
+<p class="k1" id="why1"></p>
+<p class="k2" id="why2"></p>
+</div>
+<div class="row"><span id="cval"><math><mi>c</mi><mo>=</mo><mn class="c">1</mn></math></span><div id="slider" role="slider" tabindex="0" aria-label="The constant c" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="dot"></div></div></div>
+<div class="row">
+<button class="kind" id="k0" aria-pressed="true" aria-label="Product of the distances"><math><mo>∏</mo><msub><mi>d</mi><mi>i</mi></msub></math></button>
+<button class="kind" id="k1" aria-pressed="false" aria-label="Sum of the inverse distances"><math><mo>∑</mo><mn>1</mn><mo lspace="0em" rspace="0em">/</mo><msub><mi>d</mi><mi>i</mi></msub></math></button>
+<button class="kind" id="k2" aria-pressed="false" aria-label="Sum of the distances"><math><mo>∑</mo><msub><mi>d</mi><mi>i</mi></msub></math></button>
+<p id="many"><math><mi>n</mi><mo>=</mo><mn id="nn">3</mn></math></p>
+<button id="less" aria-label="One point less"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+<button id="more" aria-label="One point more"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+</div>
+</section>
+<svg class="cross off" id="x1" viewBox="0 0 18 18"><path d="M4 4l10 10M4 14L14 4"/></svg><svg class="cross off" id="x2" viewBox="0 0 18 18"><path d="M4 4l10 10M4 14L14 4"/></svg><svg class="cross off" id="x3" viewBox="0 0 18 18"><path d="M4 4l10 10M4 14L14 4"/></svg><svg class="cross off" id="x4" viewBox="0 0 18 18"><path d="M4 4l10 10M4 14L14 4"/></svg>
+<span class="label" id="lx" aria-hidden="true">x</span><span class="label" id="ly" aria-hidden="true">y</span><span class="label" id="lz" aria-hidden="true">z</span>
+</main>
+<p id="none" class="off">This page needs a browser with WebGL 2.</p>
+<p id="say" class="hide" aria-live="polite"></p>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+<h2 id="about">Definitions</h2>
+<div id="sheet">
+<p id="fault"></p>
+<h3>The surfaces</h3>
+<p>The points <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></math> lie in the plane <math><mi>z</mi><mo>=</mo><mn>0</mn></math> of space, <math><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>⋯</mo><mo>,</mo><mi>n</mi></math> with <span class="n"><math><mn>2</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>5</mn></math>.</span> For <math><mi>X</mi><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo></math> let</p>
+<p class="f"><math><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>X</mi><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" lspace="0em" rspace="0em">|</mo></math></p>
+<p class="f"><math><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup></math></p>
+<p>The page shows, for a constant <span class="n"><math><mi>c</mi><mo>&gt;</mo><mn>0</mn></math>,</span> one of the surfaces</p>
+<p class="f"><math><msub><mi>d</mi><mn>1</mn></msub><msub><mi>d</mi><mn>2</mn></msub><mo>⋯</mo><msub><mi>d</mi><mi>n</mi></msub><mo>=</mo><mi>c</mi></math></p>
+<p class="f"><math><mfrac><mn>1</mn><msub><mi>d</mi><mn>1</mn></msub></mfrac><mo>+</mo><mo>⋯</mo><mo>+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mi>n</mi></msub></mfrac><mo>=</mo><mi>c</mi></math></p>
+<p class="f"><math><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>d</mi><mi>n</mi></msub><mo>=</mo><mi>c</mi></math></p>
+<p>These are all the parameters: the points, their number, <span class="n"><math><mi>c</mi></math>,</span> and which function. Coordinates and <math><mi>c</mi></math> are multiples of <span class="n"><math><mfrac><mn>1</mn><mn>100</mn></mfrac></math>.</span> The grid in the plane <math><mi>z</mi><mo>=</mo><mn>0</mn></math> has width <span class="n"><math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>.</span></p>
+<p>The first equation, squared, is a polynomial of degree <math><mn>2</mn><mi>n</mi></math> in <span class="n"><math><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi></math>.</span> For <math><mi>n</mi><mo>=</mo><mn>2</mn></math> all three are surfaces of revolution about the line through <math><msub><mi>p</mi><mn>1</mn></msub></math> and <span class="n"><math><msub><mi>p</mi><mn>2</mn></msub></math>.</span> The second is a level surface of the potential of <math><mi>n</mi></math> equal charges.</p>
+<h3>The slice z = 0</h3>
+<p>Write <math><mi>w</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>i</mi><mi>y</mi></math> and regard <math><msub><mi>p</mi><mi>i</mi></msub></math> as the complex number <span class="n"><math><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><mi>i</mi><msub><mi>b</mi><mi>i</mi></msub></math>.</span> In the plane <math><mi>z</mi><mo>=</mo><mn>0</mn></math> is <span class="n"><math><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" lspace="0em" rspace="0em">|</mo></math>,</span> so the first surface meets it in the curve</p>
+<p class="f"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mi>c</mi><mo>,</mo><mspace width="1em"></mspace><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math></p>
+<p>For <math><mi>n</mi><mo>=</mo><mn>2</mn></math> this is a Cassini oval, and for <math><mi>c</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo stretchy="false" lspace="0em" rspace="0em">|</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mn>2</mn></msup></math> Bernoulli's lemniscate.</p>
+<h3>Number of pieces: product</h3>
+<p>Let <math><mi>K</mi></math> be the solid <span class="n"><math><msub><mi>d</mi><mn>1</mn></msub><mo>⋯</mo><msub><mi>d</mi><mi>n</mi></msub><mo>≤</mo><mi>c</mi></math>.</span> Every <math><msub><mi>d</mi><mi>i</mi></msub></math> falls when <math><mi>z</mi></math> goes to 0, so <span class="n"><math><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo><mo>↦</mo><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>s</mi><mi>z</mi><mo stretchy="false">)</mo></math>,</span> <span class="n"><math><mn>1</mn><mo>≥</mo><mi>s</mi><mo>≥</mo><mn>0</mn></math>,</span> shrinks <math><mi>K</mi></math> to its slice <span class="n"><math><mi>D</mi></math>,</span> which is the set <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>≤</mo><mi>c</mi></math>.</span> Suppose no critical point has <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mi>c</mi></math>.</span> By the maximum principle the components of <math><mi>D</mi></math> are discs. A component on which <math><mi>P</mi></math> has degree <math><mi>m</mi></math> contains <math><mi>m</mi><mo>−</mo><mn>1</mn></math> critical points (Riemann and Hurwitz). The degrees add up to <span class="n"><math><mi>n</mi></math>,</span> and <math><mi>P</mi></math> has <math><mi>n</mi><mo>−</mo><mn>1</mn></math> critical points with multiplicity. Hence, counted with multiplicity,</p>
+<p class="f"><math><mn>1</mn><mo>+</mo><mo stretchy="false">#</mo><mo stretchy="false">{</mo><mi>w</mi><mo>:</mo><msup><mi>P</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>&gt;</mo><mi>c</mi><mo stretchy="false">}</mo></math></p>
+<p>is the number of components. The critical points are marked by crosses in the plane <span class="n"><math><mi>z</mi><mo>=</mo><mn>0</mn></math>,</span> white if they count. When <math><mi>c</mi></math> grows past <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>P</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo></math> at a white cross, pieces join there.</p>
+<h3>Number of pieces: the sums</h3>
+<p>The sum of the <math><mn>1</mn><mo lspace="0em" rspace="0em">/</mo><msub><mi>d</mi><mi>i</mi></msub></math> is harmonic in space outside the points and tends to 0 far away. By the maximum principle every component of the solid where it is at least <math><mi>c</mi></math> contains a <span class="n"><math><msub><mi>p</mi><mi>i</mi></msub></math>.</span> The solid shrinks to its slice as before.</p>
+<p>The sum of the <math><msub><mi>d</mi><mi>i</mi></msub></math> is a convex function, so the solid where it is at most <math><mi>c</mi></math> is convex. It is empty if <math><mi>c</mi></math> is less than the least value.</p>
+<h3>Cubics and elliptic curves</h3>
+<p>For <math><mi>n</mi><mo>=</mo><mn>3</mn></math> and <math><msub><mi>p</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></math> is <math><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math> with</p>
+<p class="f"><math><mi>a</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>3</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>3</mn></msub></math></p>
+<p class="f"><math><mi>b</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>3</mn></msub></math></p>
+<p>On the curve <math><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math> the slice is then the set of all <math><mi>x</mi><mo>∈</mo><mi mathvariant="normal">ℂ</mi></math> with <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>y</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><msqrt><mi>c</mi></msqrt></math>.</span></p>
+<h3>What is computed how</h3>
+<p>Product: the count is exact. The numbers <math><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></math> at the critical points are the eigenvalues of multiplication by <math><mi>P</mi></math> modulo <span class="n"><math><msup><mi>P</mi><mo>′</mo></msup></math>.</span> How many of them have absolute value above <math><mi>c</mi></math> follows from the signature of a Hermitian matrix (Schur and Cohn), found with rational numbers.</p>
+<p>Sum of the <span class="n"><math><mn>1</mn><mo lspace="0em" rspace="0em">/</mo><msub><mi>d</mi><mi>i</mi></msub></math>:</span> squares of the plane are shown to lie inside or outside by bounds, with a margin far above the rounding errors, until it is settled which <math><msub><mi>p</mi><mi>i</mi></msub></math> are connected. If the squares become too small first, the page says so.</p>
+<p>Sum of the <span class="n"><math><msub><mi>d</mi><mi>i</mi></msub></math>:</span> a point below <math><mi>c</mi></math> or a lower bound above <math><mi>c</mi></math> decides. The sign ≈ marks a number that is only floating point.</p>
+<p>The picture is floating point: for each pixel a ray is followed in steps that cannot cross the surface.</p>
+</div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
