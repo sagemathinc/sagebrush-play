@@ -1,92 +1,85 @@
-*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#080f1a;color:#ffecc5}
-body{background:radial-gradient(circle at 50% 40%,#28434e,#142a38 32%,#0c1827 66%,#070d17)}
-body{position:fixed;inset:0;font:16px/1.35 Georgia,"Times New Roman",serif}
-canvas{position:absolute}
-#stage{outline:none;cursor:pointer;inset:auto}
-#stage:focus-visible{outline:1px dotted #e1b67580;outline-offset:-4px;border-radius:20px}
-main{pointer-events:none;position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center;text-align:center}
-p{margin:0}
-b{font-weight:400;color:#fff6dc;font-variant-numeric:tabular-nums lining-nums}
-header{width:100%;padding:6px 8px 0;display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
-header p{grid-column:1/4;padding:0 6px}
-.small{font-size:15px;line-height:1.3;color:#d9c398;max-width:385px;justify-self:center}
-math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math,serif}
-#formula math{font-size:23px;color:#fff0cc}
-h1{margin:0;font-size:29px;font-weight:400;letter-spacing:.04em;line-height:1.2}
-#room{flex:1;width:100%;min-height:0}
-footer{width:100%;max-width:440px;padding:0 10px 10px;display:flex;flex-direction:column;align-items:center;gap:3px}
-#goal{font-size:17px;color:#fff0cc}
-#how{font-size:15px;color:#d9c398}
-#definition{color:#fff0cc}
-#definition math{font-size:19.5px}
-#size math{font-size:27px;color:#fff0cc}
-#size .known{font-size:20px;margin-left:8px;color:#ecd6aa}
-#size{min-height:38px}
-#size .number{color:#ffd98a}
-#size.one .number{color:#a9f0c4}
-#counts{font-size:17px;color:#ecd6aa}
-#orbit{font-size:17px;min-height:27px;color:#fff0cc}
-#orbit math{font-size:18.5px}
-#gens{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:5px 6px;width:100%;height:122px;overflow-y:auto;touch-action:pan-y;align-items:center;pointer-events:auto}
-#gens.tall{height:178px}
-#gens *{touch-action:pan-y}
-#gens p{font-size:15px;color:#d9c398;width:100%}
-#gens button{width:auto;max-width:100%;height:auto;min-height:44px;padding:5px 13px;border:1px solid #e1b67590;border-radius:22px;font-size:18px;line-height:1.25;color:#fff3d6;background:#0b1523a0;flex:none}
-#gens button.long{font-size:15px;line-height:1.2;padding:4px 10px}
-#gens span{display:inline-block;margin:0 1px}
-#gens button.on{background:#ffe0a030;border-color:#ffd98a}
-#graphs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:3px}
-#graphs button,#edit{width:auto;height:auto;min-height:40px;padding:4px 10px;font-size:16px;color:#d9c398;border-radius:20px;border:1px solid transparent}
-#graphs button[aria-pressed=true]{color:#fff3d6;border-color:#ffd98a}
-#graphs #edit{margin-left:10px;border-color:#e1b67590;color:#fff3d6;padding:4px 18px}
-#graphs #edit[aria-pressed=true]{background:#ffd98a;color:#1a1408}
-.small{font-size:15px;line-height:1.3;color:#d9c398;max-width:385px;justify-self:center}
-math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math,serif}
-button{color:inherit;font:inherit;cursor:pointer;pointer-events:auto;padding:0;margin:0;border:0;background:none;width:48px;height:48px}
-button:focus-visible{outline:1px dotted #ffdf9d;border-radius:50%}
-.tool{border-radius:50%;display:grid;place-items:center;color:#e6cd9c}
-.tool:active{background:#ffffff18}
-.tool svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;width:25px;height:25px}
-.tool i{font-size:21px;width:30px;height:30px;line-height:29px;border:1.4px solid currentColor;border-radius:50%;text-align:center}
-#graph circle{fill:#0b1523}
-#graph[aria-pressed=true]{background:#ffe0a026;color:#fff3cf}
-.faint{opacity:.38}
-#detail{position:absolute;inset:0;margin:auto;max-width:560px;overflow-y:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));background:#0a1522;font-size:17px;line-height:1.45;-webkit-overflow-scrolling:touch}
-#detail *{touch-action:pan-y}
-#detail[hidden]{display:none}
-#detail h2{font-size:21px;font-weight:400;color:#ffd98a;margin:20px 0 4px}
-#detail h2:first-of-type{margin-top:4px}
-#detail p{margin:0 0 8px}
-#detail .line{font-size:18px;color:#fff6dc;padding:4px 0 4px 10px;border-left:2px solid #e1b67570;overflow-wrap:anywhere}
-#close{position:sticky;top:0;float:right;background:#0a1522;z-index:1}
-sub{font-size:.7em;line-height:0}
-@media(max-height:740px) and (orientation:portrait){
-  header{padding-top:2px}header .tool{height:36px}h1{font-size:23px}#definition math{font-size:19px}header p{line-height:1.2}
-  footer{gap:1px;padding-bottom:3px}#size math{font-size:24px}#size .known{font-size:18px}#size{min-height:31px}#counts,#orbit{font-size:16px;line-height:1.25}#orbit{min-height:24px}
-  #gens{height:106px;gap:3px 6px}#gens.tall{height:158px}#gens button{min-height:38px;padding:3px 12px;font-size:16px}#gens button.long{padding:2px 10px}
-  #graphs{gap:0 2px;margin-top:0}#graphs button,#edit{min-height:36px}
+*{box-sizing:border-box}
+html{background:#070813;color:#f6f4ff;font:17px/1.35 'STIX Two Text','Times New Roman',Times,serif;font-variant-numeric:lining-nums;color-scheme:dark}
+body{margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+ background:radial-gradient(ellipse 85% 60% at 50% 42%,#1b2050,#10132f 48%,#070813 100%)}
+[hidden]{display:none !important}
+p,h1{margin:0;font-weight:400}
+math{font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math,serif;math-style:normal}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#stage{outline:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.drawing #stage{cursor:crosshair}
+#labels{pointer-events:none}
+main{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;pointer-events:none}
+header{padding:10px 16px 0 18px}
+h1{font-size:26px;line-height:1.15}
+#order{font-size:25px;min-height:36px;line-height:36px;margin-top:1px;white-space:nowrap}
+#order .number,#say .number{color:#58f0c8}
+#order .wait{animation:wait 1.1s infinite alternate}
+@keyframes wait{from{opacity:.25}to{opacity:1}}
+#facts{font-size:16px;color:#c9cce2;min-height:44px;line-height:22px;white-space:nowrap}
+#room{flex:1;min-height:0;position:relative}
+#nothing{padding:30px 20px;color:#c9cce2}
+footer{padding:0 12px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#line{display:flex;align-items:center;gap:7px;min-width:0}
+#say{flex:1;min-width:0;font-size:17px;line-height:22px;max-height:44px;padding:0 4px 0 6px;overflow-y:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-y}
+#say *{touch-action:pan-y}
+#say b{font-weight:400;color:#ffd98f}
+#say i{font-style:normal;color:#c9cce2}
+.more{display:flex;align-items:center;gap:7px;min-width:0}
+.more>:first-child{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:7px;pointer-events:auto;touch-action:pan-y}
+.more button{touch-action:pan-y}
+.next{align-self:center;color:#ffd98f}
+#gens{min-height:44px}
+#say::-webkit-scrollbar{display:none}
+button{color:inherit;font:inherit;border:1px solid #fff3e566;background:#141832cc;border-radius:22px;padding:0 14px;margin:0;min-height:44px;cursor:pointer;pointer-events:auto;flex:none;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+button[aria-pressed=true],button.on{background:#ffd98f;color:#15131f;border-color:#ffd98f}
+button:disabled{opacity:.32;cursor:default}
+button:focus-visible,.rail:focus-visible{outline:2px solid #ffedbb;outline-offset:2px}
+.round{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round;display:block}
+svg .full{fill:currentColor}
+#gens button{max-width:calc((100% - 66px)/2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+#gens button:nth-child(2):last-child{max-width:calc(100% - 59px)}
+#gens .any{display:grid;place-items:center;width:52px;max-width:52px;padding:0}
+#tray{display:grid;gap:7px;min-width:0}
+#tray .more>:first-child button{font-size:17px;padding:0 14px}
+#tray #changes button{font-size:19px}
+#knobs{display:grid;gap:0;pointer-events:none}
+.knob{display:grid;grid-template-columns:22px 44px 1fr 44px 34px;align-items:center;gap:2px;height:44px}
+.knob>span:first-child{font-style:italic;font-size:19px;text-align:center}
+.knob .value{color:#ffd98f;text-align:right;font-size:19px;padding-right:4px}
+.knob button{border:0;background:none;padding:0;font-size:24px;line-height:1;color:#c9cce2}
+.rail{position:relative;height:44px;pointer-events:auto;touch-action:none;cursor:pointer;margin:0 13px;border-radius:12px}
+.rail::before{content:'';position:absolute;left:-10px;right:-10px;top:20.500px;height:3px;border-radius:2px;background:#ffffff38}
+.rail span{position:absolute;top:9px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#ffd98f 55%,#b77f45);box-shadow:0 0 12px #ffd98f88}
+.jumps button{min-width:44px;padding:0 6px}
+#bar{display:flex;align-items:center;gap:8px}
+#graph{display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0;justify-content:space-between;padding:0 12px 0 18px;font-size:19px;height:48px;border-radius:24px}
+#graph[aria-expanded=true]{border-color:#ffd98f}
+#graph[aria-expanded=true] svg{transform:rotate(180deg)}
+#name{white-space:nowrap;overflow:hidden;text-align:left;min-width:0}
+#graph svg{width:19px;height:19px;flex:none;color:#ffd98f}
+#mode{display:flex;border:1px solid #fff3e566;border-radius:24px;padding:2px;background:#141832cc;flex:none;height:48px}
+#mode button{border:0;background:none;padding:0 17px;min-height:42px;border-radius:21px}
+#mode button[aria-pressed=true]{background:#ffd98f;color:#15131f}
+@media(max-height:760px) and (orientation:portrait){
+  header{padding-top:4px}h1{font-size:22px}#order{font-size:22px;min-height:29px;line-height:29px}#facts{line-height:19px;min-height:38px}
+  footer{gap:3px;padding-bottom:6px}.knob,.rail{height:38px}.rail::before{top:17.500px}.rail span{top:6px}.knob button{min-height:38px}
 }
-@media(orientation:landscape){
-  main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);grid-template-rows:auto 1fr;column-gap:8px}
-  #room{grid-row:1/3;grid-column:1;height:100%}
-  header{grid-column:2;grid-row:1;align-self:end;max-width:460px}
-  footer{grid-column:2;grid-row:2;align-self:start;padding-top:8px}
+@media(max-width:374px){#graph{padding:0 8px 0 10px;font-size:17px;gap:4px}#facts{font-size:14px}#mode button{padding:0 11px}#say{font-size:16px}#gens button{max-width:calc(100% - 59px)}}
+@media(orientation:landscape) and (max-height:520px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,46%);grid-template-rows:auto minmax(0,1fr)}
+  #room{grid-column:1;grid-row:1/3}header{grid-column:2;padding-top:4px}footer{grid-column:2;align-self:end;gap:3px}
+  h1{font-size:20px}#order{font-size:21px;min-height:28px;line-height:28px}#facts{line-height:19px;min-height:38px;font-size:15px}
+  #knobs{max-height:126px;overflow-y:auto}.knob,.rail{height:38px}.rail::before{top:17.500px}.rail span{top:6px}.knob button{min-height:38px}
 }
-@media(orientation:landscape) and (max-height:430px){
-  h1{font-size:22px}header{padding-top:0;grid-template-columns:44px 1fr 44px}header .tool{height:36px}#definition math{font-size:18px}.small{line-height:1.15}
-  footer{gap:0;padding:0 6px}#size math{font-size:22px}#size .known{font-size:17px}#size{min-height:28px}#counts,#orbit{font-size:15px;line-height:1.2}#orbit{min-height:22px}#orbit math{font-size:17px}
-  #gens{height:84px;gap:2px 5px}#gens.tall{height:140px}#gens p{display:none}#gens button{min-height:36px;padding:2px 12px;font-size:15px}
-  #graphs button,#edit{min-height:32px;font-size:15px;padding:2px 8px}#graphs{margin-top:0}#how,.more{display:none}#goal{font-size:15px}
+@media(min-width:900px) and (min-height:521px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto minmax(0,1fr)}
+  #room{grid-column:1;grid-row:1/3}
+  header{grid-column:2;padding:34px 30px 0 10px}footer{grid-column:2;align-self:start;padding:18px 30px 20px 4px;gap:14px}
+  h1{font-size:36px}#order{font-size:30px;min-height:52px;line-height:52px;margin-top:10px}#facts{font-size:17px;line-height:26px;min-height:52px}
+  #say{font-size:18px;line-height:24px;max-height:72px}
+  #gens button{max-width:270px}#tray{gap:14px;order:9}
 }
-@media(orientation:landscape) and (min-height:700px){
-  h1{font-size:38px}header p{padding-top:8px}#definition math{font-size:24px}#size math{font-size:34px}#size .known{font-size:25px}#counts,#orbit{font-size:20px}#size{margin-top:16px}
-  #gens,#gens.tall{height:240px;margin:10px 0}#goal{font-size:21px}#how,.small,#gens p{font-size:17px;max-width:430px}#gens button{font-size:20px}#graphs button,#edit{font-size:18px}footer{gap:7px}
-}
-@media(max-height:600px) and (orientation:portrait){.more{display:none}h1{font-size:21px}header .tool{height:32px}}
-@media(max-width:360px){
-  #goal{font-size:15px}#definition math{font-size:16.5px}#orbit math{font-size:15px}header p{padding:0}
-  #size math{font-size:21px}#size .known{font-size:16px;margin-left:4px}#gens{height:102px}#gens.tall{height:147px}
-  #gens button{padding:2px 8px;font-size:15px;min-height:36px}#gens button.long{padding:1px 6px;font-size:14px}
-  #graphs button,#graphs #edit{padding:2px 6px;min-height:34px;font-size:15px}
-}
+@media(prefers-reduced-motion:reduce){#order .wait{animation:none}}

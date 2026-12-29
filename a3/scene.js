@@ -1,220 +1,186 @@
 import * as T from "../three/three.module.js";
 
-const UP=new T.Vector3(0,1,0),jewels=n=>Array.from({length:n},(_,i)=>new T.Color().setHSL((i*.618034+.09)%1,.78,i%2?.42:.52));
+// The picture: vertices are pearls that glow, edges thin lines of light. All positions come in the coordinates of the graph.
+const MOST=132,LINES=1600,TRAIL=7;
+const oklch=(L,C,h)=>{ // -> linear sRGB
+  const a=C*Math.cos(h),b=C*Math.sin(h),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return [4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(x=>Math.max(0,x));
+};
+const turned=i=>(i*.618034+.09)%1*2*Math.PI;
+export const jewel=i=>oklch(.76,i%2?.15:.17,turned(i)+.6);
+export const css=c=>"rgb("+c.map(x=>Math.round(255*Math.min(1,x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))).join()+")";
 
-function number(k){ // the number of a place, drawn once
-  const canvas=document.createElement("canvas");
-  canvas.width=canvas.height=96;
-  const c=canvas.getContext("2d");
-  c.font="54px Georgia,serif";c.textAlign="center";c.textBaseline="middle";
-  c.lineWidth=10;c.lineJoin="round";c.strokeStyle="#07101cdd";c.strokeText(k,48,50);
-  c.fillStyle="#fff3d2";c.fillText(k,48,50);
-  const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;
-  return new T.Sprite(new T.SpriteMaterial({map,depthTest:false,transparent:true,fog:false}));
-}
-function glow(){
-  const canvas=document.createElement("canvas");
-  canvas.width=canvas.height=128;
-  const c=canvas.getContext("2d"),g=c.createRadialGradient(64,64,10,64,64,64);
-  g.addColorStop(0,"#ffe3a0c0");g.addColorStop(.42,"#ffcf7040");g.addColorStop(1,"#ffd27000");
-  c.fillStyle=g;c.fillRect(0,0,128,128);
-  return new T.CanvasTexture(canvas);
-}
+const common=`
+uniform vec2 screen;uniform float px;
+vec4 place(vec3 p){return projectionMatrix*modelViewMatrix*vec4(p,1.);}
+`;
+const pearls={
+  vertexShader:common+`
+attribute vec3 at;attribute vec3 tint;attribute vec4 look; // look: size, light, dim, ring
+uniform float halo;varying vec2 q;varying vec3 c;varying vec4 l;varying float far;
+void main(){
+  vec4 v=modelViewMatrix*vec4(at,1.);
+  far=clamp((-v.z-3.6)/2.8,0.,1.);
+  float r=look.x*(halo>0.?4.6+1.6*look.y:1.35);
+  v.xy+=position.xy*r;q=position.xy*(halo>0.?4.6+1.6*look.y:1.35);c=tint;l=look;
+  gl_Position=projectionMatrix*v;
+}`,
+  fragmentShader:`
+uniform float halo,breath;varying vec2 q;varying vec3 c;varying vec4 l;varying float far;
+void main(){
+  float d=length(q),w=fwidth(d);
+  if(halo>0.){
+    float reach=4.6+1.6*l.y,g=exp(-1.15*(max(d,1.)-.6))*smoothstep(reach,reach*.35,d)*mix(.22,1.,smoothstep(.8,1.05,d));
+    float ring=l.w*(smoothstep(w*1.2,0.,abs(d-1.75)-w*.6)+.35*exp(-9.*abs(d-1.75)));
+    gl_FragColor=vec4(c*g*(.34+.75*l.y)*breath*(1.-.45*far)*l.z+ring*vec3(1.,.8,.42),1.);
+  }else{
+    float edge=1.-smoothstep(1.-w,1.+w,d);
+    if(edge<.02)discard;
+    vec2 p=q-vec2(-.33,.36);
+    float z=sqrt(max(0.,1.-min(d*d,1.))),rim=pow(1.-z,2.4);
+    vec3 glass=c*(.30+.75*pow(z,1.4))+c*rim*1.15+vec3(1.)*.8*exp(-17.*dot(p,p))+mix(c,vec3(1.),.4)*.42*exp(-3.4*dot(q,q))+c*.55*exp(-7.*dot(q-vec2(.3,-.42),q-vec2(.3,-.42)));
+    glass=mix(glass,glass*.62,far)*mix(.22,1.,l.z)*(1.+.25*l.y);
+    gl_FragColor=vec4(glass*edge,edge);
+  }
+  #include <colorspace_fragment>
+}`};
+const strings={
+  vertexShader:common+`
+attribute vec3 a;attribute vec3 b;attribute vec3 ca;attribute vec3 cb;attribute vec4 how; // how: light, width, cut at a, cut at b
+varying float s;varying vec3 c;varying float light;varying float wide;varying float along;varying float own;
+void main(){
+  vec3 e=b-a;float l=max(length(e),1e-5);
+  vec3 A=a+e*min(.45,how.z/l),B=b-e*min(.45,how.w/l);
+  vec4 u=place(A),v=place(B);
+  vec2 d=(v.xy/v.w-u.xy/u.w)*screen;float n=length(d);
+  d=n>1e-4?d/n:vec2(1.,0.);
+  vec4 p=mix(u,v,position.x);
+  wide=(1.6+9.*how.y)*px;s=position.y*wide;
+  p.xy+=vec2(-d.y,d.x)*s/screen*2.*p.w;
+  float z=p.w;
+  c=mix(ca,cb,position.x);light=how.x*mix(1.15,.42,clamp((z-3.7)/2.7,0.,1.));
+  along=position.x;own=fract(sin(dot(ca+2.*cb,vec3(12.9,78.2,37.7)))*437.5);
+  gl_Position=p;
+}`,
+  fragmentShader:`
+uniform float px,breath,time;varying float s;varying vec3 c;varying float light;varying float wide;varying float along;varying float own;
+void main(){
+  float d=abs(s)/px,core=smoothstep(1.25,.25,d),g=exp(-.62*d)*smoothstep(wide/px,wide/px*.4,d);
+  float t=fract(time*(.07+.05*own)+own*7.),h=(along-t*1.4+.2)*9.,spark=time>0.?exp(-h*h):0.; // a light that runs along the edge
+  gl_FragColor=vec4((mix(c,vec3(1.),.22+.5*spark)*core*(.72+.7*spark)+c*g*(.40*breath+.35*spark))*light,1.);
+  #include <colorspace_fragment>
+}`};
 
-export function scene(canvas){
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
-  const world=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,60),spin=new T.Group();
-  camera.position.z=11.4;
+export function scene(canvas,labels){
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+  let ratio=Math.min(devicePixelRatio,2.5);
+  renderer.setPixelRatio(ratio);
+  const world=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,60),spin=new T.Group(),ink=labels.getContext("2d");
   world.add(spin);
-  world.fog=new T.Fog(0x0b1725,10.4,19);
+  let far=5,W=1,H=1,cx=0,cy=0,f=1,room=100,zoom=1,goal=null,when=0,count=0,edges=[],moving=false;
+  const wide={screen:{value:new T.Vector2(1,1)},px:{value:ratio},breath:{value:1},time:{value:0}};
 
-  // light: a few bright panels, seen only in the glass
-  const room=new T.Scene(),panel=(x,y,z,w,h,color,strength)=>{
-    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(strength),side:T.DoubleSide}));
-    m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m);
+  const quad=new T.BufferGeometry();
+  quad.setAttribute("position",new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));quad.setIndex([0,1,2,0,2,3]);
+  const ribbon=new T.BufferGeometry();
+  ribbon.setAttribute("position",new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3));ribbon.setIndex([0,1,2,0,2,3]);
+  const many=(shape,sizes,most)=>{
+    const g=new T.InstancedBufferGeometry();
+    g.index=shape.index;g.setAttribute("position",shape.getAttribute("position"));g.instanceCount=0;
+    const data={};
+    for(const [k,s] of Object.entries(sizes)){data[k]=new Float32Array(s*most);g.attributes[k]=new T.InstancedBufferAttribute(data[k],s).setUsage(T.DynamicDrawUsage);}
+    return {g,data,told(n){g.instanceCount=n;for(const k in sizes)g.attributes[k].needsUpdate=true;}};
   };
-  room.background=new T.Color(0x3a4c5e);
-  panel(0,6,2,7,3,"#fff0d0",7);panel(-6,1,4,2,6,"#8fc7ff",4);panel(6,-1,3,2,5,"#ffb070",3.4);panel(0,-6,0,8,4,"#214a66",2);
-  const maker=new T.PMREMGenerator(renderer);
-  world.environment=maker.fromScene(room,.03).texture;
-  const sun=new T.DirectionalLight(0xfff2dd,1.5);
-  sun.position.set(2,5,6);world.add(sun);
+  const V=many(quad,{at:3,tint:3,look:4},MOST),E=many(ribbon,{a:3,b:3,ca:3,cb:3,how:4},2*LINES+MOST*TRAIL+4);
+  const paint=(shader,more,options)=>new T.ShaderMaterial({...shader,uniforms:{...wide,...more},transparent:true,side:T.DoubleSide,...options});
+  const add={blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthWrite:false};
+  const body=new T.Mesh(V.g,paint(pearls,{halo:{value:0}},{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,depthWrite:true}));
+  const lines=new T.Mesh(E.g,paint(strings,{},add)),glow=new T.Mesh(V.g,paint(pearls,{halo:{value:1}},{...add,depthTest:false}));
+  [body,lines,glow].forEach((m,i)=>{m.frustumCulled=false;m.renderOrder=i;spin.add(m);});
 
-  const bead=new T.SphereGeometry(.235,40,28),rod=new T.CylinderGeometry(1,1,1,14,1,true);
-  const gold=new T.MeshStandardMaterial({color:0xf0c274,metalness:.62,roughness:.3});
-  const ghost=new T.MeshBasicMaterial({color:0xaedcff,transparent:true,opacity:.34,depthWrite:false});
-  const halo=glow(),ringShape=new T.TorusGeometry(.36,.026,10,48),ringPaint=new T.MeshBasicMaterial({color:0xffffff});
-  let beads=[],rods=[],lines=[],numbers=[],places=[];
-  const ring=new T.Mesh(ringShape,ringPaint);
-  ring.visible=false;
-
-  const lay=(m,a,b,r)=>{
-    const d=b.clone().sub(a),size=d.length();
-    m.position.copy(a).addScaledVector(d,.5);
-    m.scale.set(r,Math.max(size,1e-4),r);
-    if(size>1e-4)m.quaternion.setFromUnitVectors(UP,d.divideScalar(size));
+  const put=(array,i,p)=>{array[3*i]=p[0];array[3*i+1]=p[1];array[3*i+2]=p[2];};
+  const v=new T.Vector3();
+  const seen=p=>{ // -> [x, y, nearness] on the page
+    v.set(p[0],p[1],p[2]).applyQuaternion(spin.quaternion);
+    const k=f/(far-v.z);
+    return [cx+k*v.x,cy-k*v.y,1/(far-v.z)];
   };
-  function pool(list,count,paint){
-    while(list.length<count){const m=new T.Mesh(rod,paint);spin.add(m);list.push(m);}
-    list.forEach((m,i)=>{m.visible=i<count;});
+  const radius=()=>Math.min(.075,.15/Math.sqrt(Math.max(count,3)))*(count>30?1.15:1);
+  function aim(){
+    f=zoom*room*Math.sqrt(far*far-1)*.98;
+    camera.position.z=far;camera.near=far-3.5>.1?.1:.1;
+    camera.fov=2*Math.atan(H/2/f)*180/Math.PI;camera.aspect=W/H;
+    camera.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);
+    camera.updateProjectionMatrix();
   }
-  // The numbers lie in the plane through the middle, so all have one size. Each stands close beside its own place, on the
-  // side where it is farthest from the other beads, rods and numbers; it changes side only if that is clearly better.
-  let spots=[],turns=[],joined=[],calm=0,time=0,round=0;
-  const seen=new T.Quaternion();
-  const angle=k=>k*Math.PI/6,apart=(x,y,[u,v])=>Math.hypot(x-u,y-v);
-  const near=(x,y,[a,b],[c,d])=>{
-    const p=c-a,q=d-b,t=Math.max(0,Math.min(1,((x-a)*p+(y-b)*q)/(p*p+q*q+1e-9)));
-    return Math.hypot(a+t*p-x,b+t*q-y);
-  };
-  function label(){
-    const far=camera.position.z,p=new T.Vector3(),now=performance.now(),part=1-Math.exp(-Math.min(now-time,200)/70);
-    time=now;
-    calm=Math.abs(seen.dot(spin.quaternion))>1-1e-9?calm+1:0; // a few rounds after the last turn the sides stay
-    seen.copy(spin.quaternion);
-    const choose=calm<7&&round++%3===0;
-    spots=places.map(v=>{
-      p.copy(v).applyQuaternion(spin.quaternion);
-      const s=far/(far-p.z);
-      return [p.x*s,p.y*s,s];
-    });
-    const at=spots.map(([x,y,s],i)=>{const r=.16+.235*s,k=turns[i]?.side??0;return [x+r*Math.cos(angle(k)),y+r*Math.sin(angle(k))];});
-    spots.forEach(([x,y,s],i)=>{
-      const r=.16+.235*s,cost=k=>{
-        const u=x+r*Math.cos(angle(k)),v=y+r*Math.sin(angle(k));
-        let sum=-.05*(u*x+v*y)/(Math.hypot(x,y)+.3);
-        spots.forEach((o,j)=>{
-          if(j===i)return;
-          const d=apart(u,v,o),e=apart(u,v,at[j]);
-          sum+=Math.max(0,.62-d)*4+(d<r+.08?1.5:0)+Math.max(0,.42-e)*3;
-        });
-        for(const [a,b] of joined)sum+=Math.max(0,.2-near(u,v,spots[a],spots[b]))*2.2;
-        return sum;
-      };
-      const old=turns[i];
-      let best=old?.side??0,least=old?cost(best)-.12:1e9;
-      if(choose||!old)for(let k=0;k<12;k++){const c=cost(k);if(c<least){least=c;best=k;}}
-      if(!old)turns[i]={side:best,angle:angle(best)};
-      else old.side=best;
-      const t=turns[i];
-      let turn=angle(best)-t.angle;
-      turn=Math.atan2(Math.sin(turn),Math.cos(turn));
-      t.angle+=Math.abs(turn)<.02?turn:turn*part;
-      if(Math.abs(turn)>=.02||calm<7)restless=true;
-      at[i]=[x+r*Math.cos(t.angle),y+r*Math.sin(t.angle)];
-      numbers[i].position.set(at[i][0],at[i][1],0);
-      numbers[i].material.opacity=Math.min(1,.8+.2*(s-.85)/.15);
-    });
-  }
-  let restless=false;
   return {
-    labels:()=>numbers.map((s,i)=>[s.position.x,s.position.y,...(spots[i]??[0,0,1])]),
-    show(at){ // new places, new beads
-      for(const o of [...beads,...numbers]){o.removeFromParent();o.material.dispose();o.material.map?.dispose();}
-      places=at.map(p=>new T.Vector3(...p));turns=[];calm=0;
-      const colours=jewels(at.length);
-      beads=places.map((p,i)=>{
-        const m=new T.Mesh(bead,new T.MeshPhysicalMaterial({color:colours[i],roughness:.16,clearcoat:1,clearcoatRoughness:.08,emissive:colours[i],emissiveIntensity:.16}));
-        const h=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
-        h.scale.setScalar(1.2);h.visible=false;m.add(h);
-        m.position.copy(p);spin.add(m);return m;
-      });
-      numbers=places.map((p,i)=>{
-        const s=number(i+1);
-        s.scale.setScalar(.56);s.renderOrder=9;world.add(s);return s;
-      });
-      spin.add(ring);
+    size(w,h,box,atOnce){ // the whole canvas, and the part of it that is free for the graph
+      const next=[box.left+box.width/2,box.top+box.height/2,Math.max(40,Math.min(box.width/2-30,box.height/2-28))];
+      if(!goal||atOnce||w!==W)[cx,cy,room]=next;
+      goal=next;W=w;H=h;
+      renderer.setPixelRatio(ratio);wide.px.value=ratio;
+      renderer.setSize(w,h,false);labels.width=w*ratio;labels.height=h*ratio;
+      wide.screen.value.set(w*ratio,h*ratio);
+      aim();
     },
-    // where: the position of each bead; edges: pairs of places; ends(i): where the end of an edge at place i is now
-    set(where,edges,ends,moving){
-      if(joined!==edges)calm=0;
-      joined=edges;
-      beads.forEach((m,k)=>m.position.copy(where[k]));
-      pool(rods,edges.length,gold);
-      pool(lines,moving?edges.length:0,ghost);
-      edges.forEach(([a,b],i)=>{
-        lay(rods[i],ends(a),ends(b),.05);
-        if(moving)lay(lines[i],places[a],places[b],.03);
-      });
-    },
-    light(on,held){ // on: null or which beads belong to the orbit; held: the place with the ring
-      beads.forEach((m,k)=>{
-        const yes=on?.[k];
-        m.children[0].visible=Boolean(yes);
-        m.material.emissiveIntensity=yes?.5:on?.01:.16;
-        m.material.envMapIntensity=on&&!yes?.35:1;
-        m.material.clearcoat=on&&!yes?.2:1;
-        m.material.opacity=on&&!yes?.38:1;m.material.transparent=Boolean(on&&!yes);
-      });
-      ring.visible=held>=0;
-      if(held>=0)ring.position.copy(places[held]);
-    },
-    places:()=>places,
-    turn(x,y){
-      spin.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(y,x,0)));
-    },
+    ease(){if(ratio>1){ratio=Math.max(1,ratio*.75);renderer.setPixelRatio(ratio);wide.px.value=ratio;labels.width=W*ratio;labels.height=H*ratio;wide.screen.value.set(W*ratio,H*ratio);aim();}},
+    rest(){renderer.setSize(1,1,false);labels.width=labels.height=1;}, // nobody looks
+    zoom(k){zoom=Math.max(.45,Math.min(5,zoom*k));aim();},
+    home(){zoom=1;aim();},
+    turn(x,y,z=0){spin.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(y,x,z)));spin.quaternion.normalize();},
     pose(x,y){spin.quaternion.setFromEuler(new T.Euler(x,y,0));},
-    size(w,h){
-      renderer.setSize(w,h,false);
-      camera.aspect=w/h;
-      const half=2.72; // what has to fit, half of it
-      camera.fov=2*Math.atan(half/11.4/Math.min(1,w/h))*180/Math.PI;
-      camera.updateProjectionMatrix();
+    unseen(x,y){ // the point of the plane through the middle, facing the eye, that is seen at (x, y)
+      v.set((x-cx)*far/f,-(y-cy)*far/f,0).applyQuaternion(spin.quaternion.clone().invert());
+      return [v.x,v.y,v.z];
     },
-    nearest(x,y,w,h,most){ // the place next to a point of the screen
+    spot:seen,
+    nearest(at,x,y,most){
       let best=most,found=-1;
-      spin.updateMatrixWorld();
-      places.forEach((p,i)=>{
-        const q=p.clone().applyMatrix4(spin.matrixWorld),z=q.z;
-        q.project(camera);
-        const d=Math.hypot((q.x+1)/2*w-x,(1-q.y)/2*h-y)-z*1.5;
-        if(d<best){best=d;found=i;}
-      });
+      at.forEach((p,i)=>{const [u,w,k]=seen(p),d=Math.hypot(u-x,w-y)-18*(k*far-1);if(d<best){best=d;found=i;}});
       return found;
     },
-    spot(v,w,h){
-      spin.updateMatrixWorld();
-      const q=places[v].clone().applyMatrix4(spin.matrixWorld).project(camera);
-      return [(q.x+1)/2*w,(1-q.y)/2*h];
+    // at: where the vertices are now; home: their places; look(i): {light, dim, ring, size}; hue(i), string(k): colours
+    set({at,home,lines:joined,hue,look,string,trail,extra,appear=1}){
+      count=at.length;edges=joined;moving=Boolean(trail);
+      const r=radius();
+      at.forEach((p,i)=>{
+        const l=look(i);
+        put(V.data.at,i,p);put(V.data.tint,i,hue(i));
+        V.data.look.set([r*(l.size??1),l.light,l.dim,l.ring],4*i);
+      });
+      V.told(count);
+      let k=0;
+      const light=appear*Math.min(1,Math.max(.2,Math.sqrt(36/Math.max(joined.length,1)))),thick=Math.min(1,Math.max(.25,Math.sqrt(40/Math.max(joined.length,1))));
+      const one=(a,b,ca,cb,l,w,ra,rb)=>{put(E.data.a,k,a);put(E.data.b,k,b);put(E.data.ca,k,ca);put(E.data.cb,k,cb);E.data.how.set([l,w,ra,rb],4*k);k++;};
+      joined.forEach(([a,b],i)=>{
+        const dim=Math.min(look(a).dim,look(b).dim),c=string?.(i);
+        if(moving)one(home[a],home[b],[.35,.42,.7],[.35,.42,.7],.4*light,.1,r,r);
+        one(at[a],at[b],c??hue(a),c??hue(b),light*(dim<1?.3:1),thick,.9*r,.9*r);
+      });
+      if(moving)trail.forEach((path,i)=>{for(let j=1;j<path.length;j++){const l=j/path.length;one(path[j-1],path[j],hue(i),hue(i),.9*l*l*Math.min(1,20/count+.3),.5*l,0,0);}});
+      for(const [a,b,c] of extra??[])one(a,b,c,c,1.1,1,0,0);
+      E.told(k);
     },
-    draw(){ // true: a number is still on its way, draw again
-      restless=false;label();
-      ring.quaternion.copy(spin.quaternion).invert();
+    draw(breath,home,which,dim,time){ // true: the picture is still on its way to its place
+      const now=performance.now(),part=1-Math.exp(-Math.min(60,now-when)/90),gap=Math.hypot(goal[0]-cx,goal[1]-cy,goal[2]-room);
+      when=now;
+      if(gap>.3){cx+=part*(goal[0]-cx);cy+=part*(goal[1]-cy);room+=part*(goal[2]-room);aim();}
+      wide.breath.value=breath;wide.time.value=time;
       renderer.render(world,camera);
-      return restless;
+      // the numbers belong to the places: they stay while the vertices move
+      ink.setTransform(ratio,0,0,ratio,0,0);ink.clearRect(0,0,W,H);
+      const px=Math.max(10,Math.min(19,24-count*.24)),r=radius(),crowd=count>70&&Math.min(W,H)<700;
+      ink.textAlign="center";ink.textBaseline="middle";ink.lineJoin="round";
+      home.map((p,i)=>[i,...seen(p)]).sort((a,b)=>a[3]-b[3]).forEach(([i,x,y,k])=>{
+        if(crowd&&!(which&&which(i)))return; // too many numbers for a small screen
+        const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy),out=r*f*k+px*.62+1,near=(k*far-.83)/.4,a=l>4?dx/l:.7,b=l>4?dy/l:-.7;
+        ink.globalAlpha=Math.max(.28,Math.min(1,.42+.58*near))*(which&&!which(i)?.35:1)*dim;
+        ink.font=`${(px*(.86+.14*Math.min(1.3,Math.max(0,near)))).toFixed(1)}px "STIX Two Text","Times New Roman",Times,serif`;
+        const side=px*(i<9?.4:i<99?.65:.9)+3,u=Math.max(side,Math.min(W-side,x+a*out)); // never cut off by the edge of the screen
+        ink.lineWidth=4;ink.strokeStyle="#070813cc";ink.strokeText(i+1,u,y+b*out);
+        ink.fillStyle="#f6f4ff";ink.fillText(i+1,u,y+b*out);
+      });
+      return gap>.3;
     }
   };
-}
-
-// The way of all places under a permutation. If a rotation of space does it, the whole graph turns;
-// else each vertex goes along an arc of its own.
-export function way(places,g){
-  const turn=rotation(places,g);
-  if(turn)return (p,t)=>p.clone().applyAxisAngle(turn.axis,turn.angle*t);
-  const side=new T.Vector3(.36,.86,.36).normalize();
-  const arcs=places.map((a,i)=>{
-    const b=places[g[i]],d=b.clone().sub(a),n=d.clone().cross(side);
-    if(n.length()<.01)n.set(d.length(),0,0);
-    return {a,b,n:n.setLength(.3*d.length())};
-  });
-  return (p,t,i)=>arcs[i].a.clone().lerp(arcs[i].b,t).addScaledVector(arcs[i].n,Math.sin(Math.PI*t));
-}
-function rotation(places,g){
-  const n=places.length;
-  for(let i=0;i<n;i++)for(let j=0;j<i;j++)for(let k=0;k<j;k++){
-    const from=new T.Matrix4().makeBasis(places[i],places[j],places[k]);
-    if(Math.abs(from.determinant())<.5)continue;
-    const m=new T.Matrix4().makeBasis(places[g[i]],places[g[j]],places[g[k]]).multiply(from.invert());
-    if(m.determinant()<0||places.some((p,v)=>p.clone().applyMatrix4(m).distanceTo(places[g[v]])>.01))return null;
-    const q=new T.Quaternion().setFromRotationMatrix(m),s=Math.hypot(q.x,q.y,q.z);
-    if(s<1e-6)return null;
-    let angle=2*Math.atan2(s,q.w),axis=new T.Vector3(q.x,q.y,q.z).divideScalar(s);
-    if(angle>Math.PI+.001){angle=2*Math.PI-angle;axis.negate();}
-    return {axis,angle};
-  }
-  return null;
 }
