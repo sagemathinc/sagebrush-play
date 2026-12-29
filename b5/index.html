@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>y² = x³ + ax + b over F_p</title>
+<link rel="modulepreload" href="curve.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="modulepreload" href="exact.js">
+<link rel="modulepreload" href="../engine.js">
+<style>
+* {box-sizing:border-box}
+html {background:#070813;color:#f6f4ff;font:16px/1.35 'STIX Two Text','Times New Roman',Times,serif;font-variant-numeric:lining-nums;color-scheme:dark}
+body {margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.big,.f math {math-style:normal}
+canvas {position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.off {display:none !important}
+.hide {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+p {margin:0}
+math {font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math,serif}
+#stage {position:absolute;inset:0;display:grid;touch-action:none;cursor:default;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(6px,env(safe-area-inset-bottom)) env(safe-area-inset-left);
+ grid-template:"head head" 54px "facts facts" 78px "curve curve" 1fr "points points" 52px "group group" 72px "traces ab" 222px / 44% 56%}
+section {position:relative;min-width:0;min-height:0}
+section p,#facts p {pointer-events:none}
+.B {font-weight:700}
+header {grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 0 16px}
+h1 {font-weight:400;font-size:27px;line-height:1;margin:0;white-space:nowrap}
+.do,#ea,#eb,#ta,#tb {color:#ffd98f}
+#facts {grid-area:facts;padding:2px 0 0 16px;font-size:17px;line-height:25px;color:#c9cce2;white-space:nowrap}
+.val {color:#fff}
+#prime {position:absolute;right:10px;bottom:3px;display:flex;align-items:center;gap:7px}
+#prime button {width:40px;height:40px}
+#prime p {font-size:20px;color:#ffd98f;min-width:62px;text-align:center}
+button:disabled {opacity:.3;cursor:default}
+#curve {grid-area:curve}
+#points {grid-area:points;padding:1px 0 0 16px;font-size:17px;line-height:25px;color:#c9cce2;white-space:nowrap}
+.sum,.twist,.bad {display:none}
+[data-mode=sum] .sum,[data-mode=twist] .twist,.singular .bad {display:block}
+[data-mode=sum] .walk,[data-mode=twist] .walk,[data-mode=twist] .nt,.singular .good {display:none}
+.cP {color:#ffe3a6}
+.cQ {color:#a9f0ff}
+.cT {color:#cbbaff}
+#group {grid-area:group}
+#group p {position:absolute;left:16px;top:0;font-size:16px;color:#c9cce2;white-space:nowrap}
+#traces {grid-area:traces}
+#traces div {position:absolute;left:12px;bottom:0;font-size:16px;line-height:23px;white-space:nowrap;color:#c9cce2;pointer-events:none}
+#ab {grid-area:ab;cursor:crosshair}
+#ab p {position:absolute;right:12px;top:0;font-size:17px;color:#ffd98f;white-space:nowrap}
+#tools {position:absolute;right:8px;bottom:16px;display:grid;gap:14px}
+#tools button {width:56px;height:42px;border-radius:21px;font-size:16px}
+button {color:inherit;font:inherit;border:1px solid #fff3e540;background:#161a33cc;border-radius:50%;padding:0;cursor:pointer;display:grid;place-content:center}
+button[aria-pressed=true] {background:#ffd98f;color:#15131f;border-color:#ffd98f}
+button:focus-visible {outline:2px solid #ffedbb;outline-offset:2px}
+#info {width:42px;height:42px;font:italic 23px/1 'Times New Roman',Times,serif;flex:none}
+.knob {position:absolute;z-index:1;left:-23px;top:-23px;width:46px;height:46px;border:0;background:none;cursor:grab;touch-action:none}
+.knob:active {cursor:grabbing}
+svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.5}
+dialog {background:#10132af7;color:inherit;margin:auto;border:1px solid #ffffff2a;border-radius:22px;padding:24px 22px 28px;width:min(620px,94vw);max-height:88dvh;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+dialog::backdrop {background:#040514b3}
+dialog h2 {font-size:25px;font-weight:400;margin:0 50px 8px 0}
+dialog h3 {font-size:18px;font-weight:600;margin:20px 0 4px;color:#ffd98f}
+dialog p {font-size:16.5px;line-height:1.5;margin:7px 0;color:#dfe0ee;overflow-wrap:anywhere}
+dialog .n {white-space:nowrap}
+dialog p.f {text-align:center;margin:10px 0;overflow-x:auto;overflow-y:hidden;font-size:18px;color:#fff}
+#close {position:absolute;top:16px;right:14px;width:42px;height:42px}
+@media (max-height:770px) {#stage {grid-template-rows:46px 76px 1fr 50px 60px 172px}#info {width:38px;height:38px}}
+@media (max-height:690px) {#stage {grid-template-rows:44px 76px 1fr 50px 54px 150px}}
+@media (min-aspect-ratio:1/1) {
+ #stage {grid-template:"head facts facts" 84px "curve points points" 54px "curve group group" 1fr "curve traces ab" 52% / 1fr minmax(190px,22%) minmax(230px,25%)}
+ header {padding-right:24px}#facts {padding-top:6px}
+}
+@media (min-aspect-ratio:1/1) and (min-width:1000px) {h1 {font-size:36px}#facts,#points,#group p,#traces div,#ab p {font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="base" aria-hidden="true"></canvas>
+<canvas id="live" aria-hidden="true"></canvas>
+<main id="stage">
+<header>
+<h1><math aria-label="The curve"><mrow><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup></mrow><mrow id="ea"><mo id="sa" form="infix" lspace="0.22em" rspace="0.22em">−</mo><mn id="na"></mn><mi>x</mi></mrow><mrow id="eb"><mo id="sb" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="nb">1</mn></mrow></math></h1>
+<button id="info" aria-label="Definitions, conventions, exact values">i</button>
+</header>
+<button class="knob" id="kab" aria-label="a and b: move with the arrow keys"></button>
+<button class="knob" id="kP" aria-label="Point P: add or subtract a generator with the arrow keys"></button>
+<button class="knob off" id="kQ" aria-label="Point Q: add or subtract a generator with the arrow keys"></button>
+<section id="facts" aria-label="The group and its order">
+<div class="good">
+<p><math><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn class="p">31</mn><mo>+</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>=</mo><mn id="N" class="val">0</mn></math></p>
+<p><math><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>≅</mo><mrow id="g" class="val"><mrow id="gm"><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mn class="m">1</mn><mo>×</mo></mrow><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mn class="n">1</mn></mrow></math></p>
+<p><span class="n"><math><mi>t</mi><mo>=</mo><mn id="t" class="val">0</mn></math>,</span> <span class="n"><math><mspace width="0.17em"></mspace><mi>j</mi><mo>=</mo><mn id="j" class="val">0</mn></math>,</span> <span id="kind" class="val"></span></p>
+</div>
+<div class="bad">
+<p class="val"><span class="n"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>0</mn></math>:</span> singular, not an elliptic curve</p>
+<p id="where"></p>
+<p>Smooth points <math><mo>≅</mo></math> <span id="smooth" class="val"></span></p>
+</div>
+<div id="prime"><button id="less" aria-label="The prime before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p><math><mi>p</mi><mo>=</mo><mn class="p">31</mn></math></p><button id="more" aria-label="The next prime"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+<section id="curve" aria-label="The points of the curve in the square F_p × F_p, a torus">
+<div id="tools">
+<button id="sum" aria-pressed="false" aria-label="Show a second point Q, the line through P and Q, and the sum P + Q"><math><mi>P</mi><mo>+</mo><mi>Q</mi></math></button>
+<button id="twist" aria-pressed="false" aria-label="Show the quadratic twist"><math><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup></math></button>
+</div>
+</section>
+<section id="points" aria-label="Points">
+<div class="walk"><p><span class="do">Drag</span> <span class="cP"><math><mi>P</mi><mo>=</mo><mn id="P">0</mn></math></span>, order <math><mn id="o">0</mn></math><span id="gen">, a generator</span></p>
+<p class="val"><math><mn id="kn">0</mn><mi>P</mi><mo>=</mo><mn id="kP1">0</mn></math></p></div>
+<div class="sum"><p><span class="do">Drag</span> <span class="cP"><math><mi>P</mi><mo>=</mo><mn id="P2">0</mn></math></span>, <span class="cQ"><math><mi>Q</mi><mo>=</mo><mn id="Q2">0</mn></math></span></p>
+<p><span id="slope">slope <span class="n"><math><mn id="l">0</mn></math>,</span> </span><span class="val"><math><mi>P</mi><mo>+</mo><mi>Q</mi><mo>=</mo><mn id="R2">0</mn></math></span></p></div>
+<div class="twist"><p class="cT">Twist <span class="n"><math><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup></math>:</span> <span class="n"><math><mrow><mo id="dm" form="prefix" lspace="0em" rspace="0em"></mo><mn id="dn"></mn><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mrow id="ta"><mo id="tas" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="tan"></mn><mi>x</mi></mrow><mrow id="tb"><mo id="tbs" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="tbn">1</mn></mrow></mrow></math>,</span> same <math><mi>x</mi></math></p>
+<p class="good"><span class="n"><math><mo lspace="0em" rspace="0em">#</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn class="p">31</mn><mo>+</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo>=</mo><mn id="N2" class="val">0</mn></math>,</span> <math><mspace width="0.17em"></mspace><mrow id="h" class="val"><mrow id="hm"><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mn class="m">1</mn><mo>×</mo></mrow><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mn class="n">1</mn></mrow></math></p><p class="bad">Also singular. Smooth points <math><mo>≅</mo></math> <span id="smooth2" class="val"></span></p></div>
+</section>
+<section id="group" aria-label="The group">
+<p id="one" class="nt">The group: <span class="n"><math><mi>i</mi><mo>↦</mo><mi>i</mi><mi>G</mi></math>,</span> <math><mspace width="0.17em"></mspace><mi>G</mi><mo>=</mo><mn id="G">0</mn></math></p>
+<p id="two" class="nt"><span class="n"><math><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>↦</mo><mi>i</mi><msub><mi>G</mi><mn>1</mn></msub><mo>+</mo><mi>j</mi><msub><mi>G</mi><mn>2</mn></msub></math>,</span> <span class="n"><math><mspace width="0.17em"></mspace><msub><mi>G</mi><mn>1</mn></msub><mo>=</mo><mn id="G1">0</mn></math>,</span> <math><mspace width="0.17em"></mspace><msub><mi>G</mi><mn>2</mn></msub><mo>=</mo><mn id="G2">0</mn></math></p>
+<p class="twist"><span class="good">Two points for each <span class="n"><math><mi>x</mi></math>:</span> <math><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo>+</mo><mo lspace="0em" rspace="0em">#</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mn>2</mn><mo>·</mo><mn class="p">31</mn><mo>+</mo><mn>2</mn></math></span></p>
+</section>
+<section id="traces" aria-label="How many curves have each trace, and the root of the characteristic polynomial of Frobenius"><div><p class="good cP"><math><msup><mi>π</mi><mn>2</mn></msup><mrow id="pit"><mo id="pis" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="pin"></mn><mi>π</mi></mrow><mo>+</mo><mn class="p">31</mn><mo>=</mo><mn>0</mn></math></p><p class="bad"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>0</mn></math></p><p><math><mn id="pairs">0</mn></math> curves by <math><mi>t</mi></math></p></div></section>
+<section id="ab" aria-label="The plane of a and b"><p>Drag <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn id="ab0">0</mn><mo>,</mo><mn id="ab1">0</mn><mo stretchy="false">)</mo></math></p></section>
+</main>
+<p id="say" class="hide" aria-live="polite"></p>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+<h2 id="about">Definitions</h2>
+<div id="sheet">
+<h3>This curve, by the engine</h3>
+<p id="none"></p>
+<p class="whenE"><span class="n"><math><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn id="xN">0</mn></math>,</span> <math><mspace width="1em"></mspace><mi>t</mi><mo>=</mo><mn id="xt">0</mn></math></p>
+<p class="whenE"><math><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>≅</mo></math> <span id="xg"></span>, generated by <span id="xG"></span></p>
+<p class="whenE"><span class="n"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mn id="xD">0</mn></math>,</span> <math><mspace width="1em"></mspace><mi>j</mi><mo>=</mo><mn id="xj">0</mn></math></p>
+<p class="whenE"><span class="n"><math><mo lspace="0em" rspace="0em">#</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mn class="p">31</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn id="xT">0</mn></math>,</span> <math><mspace width="1em"></mspace><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><msup><mn class="p">31</mn><mn>2</mn></msup></msub><mo stretchy="false">)</mo><mo>=</mo><mn id="x2">0</mn></math></p>
+<p class="whenE" id="agree"></p>
+<h3>Conventions</h3>
+<p class="f"><math><mi>E</mi><mo>:</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="1em"></mspace><mi>a</mi><mo>,</mo><mi>b</mi><mo>∈</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math></p>
+<p><math><mi>p</mi></math> is one of the 23 primes from 5 to 97. An element of <math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math> is written as the integer between <math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></math> and <math><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></math> that represents it. The buttons beside <math><mi>p</mi></math> keep the integers <math><mi>a</mi></math> and <math><mi>b</mi></math> you chose last and reduce them modulo the new prime.</p>
+<p class="f"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>16</mn><mo stretchy="false">(</mo><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math></p>
+<p class="f"><math><mi>j</mi><mo>=</mo><mn>1728</mn><mfrac><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac></math></p>
+<p><math><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo stretchy="false">)</mo></math> is the set of solutions in <math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math> and the point <span class="n"><math><mi>O</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>:</mo><mn>1</mn><mo>:</mo><mn>0</mn><mo stretchy="false">)</mo></math>.</span> The trace of Frobenius is <span class="n"><math><mi>t</mi><mo>=</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo>−</mo><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo stretchy="false">)</mo></math>.</span></p>
+<h3>The square</h3>
+<p>The square is <span class="n"><math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo>×</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math>,</span> the <math><mi>x</mi></math>-axis and the <math><mi>y</mi></math>-axis in the middle. Opposite edges are glued; the pale points outside are the same points again. The symmetry <math><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>↦</mo><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mi>y</mi><mo stretchy="false">)</mo></math> is <span class="n"><math><mi>P</mi><mo>↦</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mi>P</mi></math>.</span> <math><mi>O</mi></math> is not in the square and stands beside it.</p>
+<h3>The group</h3>
+<p class="f"><math><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo stretchy="false">)</mo><mo>≅</mo><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mi>m</mi><mo>×</mo><mi class="B" mathvariant="normal">Z</mi><mo lspace="0em" rspace="0em">/</mo><mi>n</mi><mo>,</mo><mspace width="1em"></mspace><mi>m</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>n</mi><mo>,</mo><mspace width="1em"></mspace><mi>m</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></math></p>
+<p><math><msub><mi>G</mi><mn>1</mn></msub></math> has order <span class="n"><math><mi>n</mi></math>,</span> <math><msub><mi>G</mi><mn>2</mn></msub></math> has order <math><mi>m</mi></math> (if <span class="n"><math><mi>m</mi><mo>&gt;</mo><mn>1</mn></math>),</span> and the multiples of the two have only <math><mi>O</mi></math> in common. The row of dots shows <math><mi>i</mi><msub><mi>G</mi><mn>1</mn></msub><mo>+</mo><mi>j</mi><msub><mi>G</mi><mn>2</mn></msub></math> with <math><mi>i</mi></math> to the right, <math><mi>j</mi></math> upwards, <math><mi>O</mi></math> at the lower left; both directions close up. The same colour in the row and in the square is the same point. The choice of <math><msub><mi>G</mi><mn>1</mn></msub></math> and <math><msub><mi>G</mi><mn>2</mn></msub></math> is not canonical.</p>
+<p>The light runs through <span class="n"><math><mi>O</mi><mo>,</mo><mi>P</mi><mo>,</mo><mn>2</mn><mi>P</mi><mo>,</mo><mn>3</mn><mi>P</mi><mo>,</mo><mo>⋯</mo></math>;</span> the points it does not reach are paler and lie outside the subgroup generated by <span class="n"><math><mi>P</mi></math>.</span></p>
+<h3>P + Q</h3>
+<p>The line through <math><mi>P</mi></math> and <math><mi>Q</mi></math> (the tangent if <span class="n"><math><mi>P</mi><mo>=</mo><mi>Q</mi></math>)</span> has the slope</p>
+<p class="f"><math><mi>λ</mi><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mi>Q</mi></msub><mo>−</mo><msub><mi>y</mi><mi>P</mi></msub></mrow><mrow><msub><mi>x</mi><mi>Q</mi></msub><mo>−</mo><msub><mi>x</mi><mi>P</mi></msub></mrow></mfrac></math></p>
+<p>or, for the tangent,</p>
+<p class="f"><math><mi>λ</mi><mo>=</mo><mfrac><mrow><mn>3</mn><msubsup><mi>x</mi><mi>P</mi><mn>2</mn></msubsup><mo>+</mo><mi>a</mi></mrow><mrow><mn>2</mn><msub><mi>y</mi><mi>P</mi></msub></mrow></mfrac></math></p>
+<p>and meets <math><mi>E</mi></math> in <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>Q</mi><mo stretchy="false">)</mo></math>,</span> which is ringed. Over <math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math> it has <math><mi>p</mi></math> points, the small dots. They lie on one closed straight line of the torus: its direction is the shortest integer vector <math><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></math> with <math><mi>v</mi><mo>≡</mo><mi>λ</mi><mi>u</mi></math> modulo <span class="n"><math><mi>p</mi></math>.</span></p>
+<h3>The bars and π</h3>
+<p>The Frobenius endomorphism <math><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>↦</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mi>p</mi></msup><mo>,</mo><msup><mi>y</mi><mi>p</mi></msup><mo stretchy="false">)</mo></math> satisfies <span class="n"><math><msup><mi>T</mi><mn>2</mn></msup><mo>−</mo><mi>t</mi><mi>T</mi><mo>+</mo><mi>p</mi><mo>=</mo><mn>0</mn></math>.</span> The picture shows the plane of <span class="n"><math><mi>T</mi></math>:</span> the half circle <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>T</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><msqrt><mi>p</mi></msqrt></math> and on it the root</p>
+<p class="f"><math><mi>π</mi><mo>=</mo><mfrac><mrow><mi>t</mi><mo>+</mo><msqrt><mrow><msup><mi>t</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>p</mi></mrow></msqrt></mrow><mn>2</mn></mfrac></math></p>
+<p>with positive imaginary part. Since <span class="n"><math><mi>Re</mi><mspace width="0.17em"></mspace><mi>π</mi><mo>=</mo><mi>t</mi><mo lspace="0em" rspace="0em">/</mo><mn>2</mn></math>,</span> Hasse's bound <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>t</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>≤</mo><mn>2</mn><msqrt><mi>p</mi></msqrt></math> says that <math><mi>π</mi></math> lies on the circle. The horizontal axis carries the values of <span class="n"><math><mi>t</mi><mo>=</mo><mn>2</mn><mi>Re</mi><mspace width="0.17em"></mspace><mi>T</mi></math>.</span></p>
+<p>The bar at <math><mi>t</mi></math> counts the pairs <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></math> with <math><mi mathvariant="normal">Δ</mi><mo>≠</mo><mn>0</mn></math> and trace <span class="n"><math><mi>t</mi></math>.</span> There are</p>
+<p class="f"><math><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mi>H</mi><mo stretchy="false">(</mo><mn>4</mn><mi>p</mi><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math></p>
+<p>of them, with <math><mi>H</mi></math> the Hurwitz class number (a class of forms counts with weight <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> if it is a multiple of <span class="n"><math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></math>,</span> <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> if of <span class="n"><math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>x</mi><mi>y</mi><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></math>).</span> The sum over <math><mi>t</mi></math> is <span class="n"><math><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mi>p</mi></math>.</span> The bars are drawn with height <span class="n"><math><mfrac><msub><mi>π</mi><mn>0</mn></msub><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>,</span> <span class="n"><math><msub><mi>π</mi><mn>0</mn></msub><mo>=</mo><mn>3.14159</mn><mo>…</mo></math>:</span> in this scale the total area of the bars is that of the half disc, and the circle is the Sato-Tate density, to which the distribution tends for <math><mi>p</mi><mo>→</mo><mi>∞</mi></math> (Birch).</p>
+<h3>The plane of a and b</h3>
+<p>Each of the <math><msup><mi>p</mi><mn>2</mn></msup></math> pairs has the colour of its <span class="n"><math><mi>t</mi></math>,</span> the same as its bar: blue for <span class="n"><math><mi>t</mi><mo>&lt;</mo><mn>0</mn></math>,</span> dark for <span class="n"><math><mi>t</mi><mo>=</mo><mn>0</mn></math>,</span> red for <span class="n"><math><mi>t</mi><mo>&gt;</mo><mn>0</mn></math>,</span> orange for <math><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>0</mn></math> (<math><mi>p</mi></math> pairs). The pairs <span class="n"><math><mo stretchy="false">(</mo><msup><mi>u</mi><mn>4</mn></msup><mi>a</mi><mo>,</mo><msup><mi>u</mi><mn>6</mn></msup><mi>b</mi><mo stretchy="false">)</mo></math>,</span> <span class="n"><math><mi>u</mi><mo>∈</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math>,</span> <span class="n"><math><mi>u</mi><mo>≠</mo><mn>0</mn></math>,</span> give isomorphic curves.</p>
+<p>For <math><mi>p</mi><mo>≥</mo><mn>5</mn></math> here <math><mi>E</mi></math> is supersingular if and only if <span class="n"><math><mi>t</mi><mo>=</mo><mn>0</mn></math>.</span></p>
+<h3>The quadratic twist</h3>
+<p>Let <math><mi>d</mi></math> be a nonsquare: <math><mi>d</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>1</mn></math> if <math><mi>p</mi><mo>≡</mo><mn>3</mn></math> modulo 4, otherwise the smallest positive one.</p>
+<p class="f"><math><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo>:</mo><mi>d</mi><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math></p>
+<p>is isomorphic to <math><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>d</mi><mn>2</mn></msup><mi>a</mi><mi>x</mi><mo>+</mo><msup><mi>d</mi><mn>3</mn></msup><mi>b</mi></math> over <math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math> and to <math><mi>E</mi></math> over <span class="n"><math><msub><mi class="B" mathvariant="normal">F</mi><msup><mi>p</mi><mn>2</mn></msup></msub></math>.</span> For each <math><mi>x</mi></math> the two curves have together two solutions, so <span class="n"><math><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo>+</mo><mo lspace="0em" rspace="0em">#</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mn>2</mn><mi>p</mi><mo>+</mo><mn>2</mn></math>,</span> <span class="n"><math><msup><mi>t</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mi>t</mi></math>,</span> <span class="n"><math><msup><mi>π</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mover><mi>π</mi><mo stretchy="false">¯</mo></mover></math>,</span> and <span class="n"><math><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><msup><mi>p</mi><mn>2</mn></msup></msub><mo stretchy="false">)</mo><mo>=</mo><mo lspace="0em" rspace="0em">#</mo><mi>E</mi><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em">#</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">(</mo><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub><mo stretchy="false">)</mo></math>.</span> The button shows the points of <math><msup><mi>E</mi><mo lspace="0em" rspace="0em">′</mo></msup></math> in violet, those of <math><mi>E</mi></math> pale, and the pair <span class="n"><math><mo stretchy="false">(</mo><msup><mi>d</mi><mn>2</mn></msup><mi>a</mi><mo>,</mo><msup><mi>d</mi><mn>3</mn></msup><mi>b</mi><mo stretchy="false">)</mo></math>.</span></p>
+<h3>Δ = 0</h3>
+<p>The smooth points form a group with the same chord and tangent law. At a cusp it is <span class="n"><math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math>;</span> at a node it is <math><msubsup><mi class="B" mathvariant="normal">F</mi><mi>p</mi><mo>×</mo></msubsup></math> if the two tangents are defined over <math><msub><mi class="B" mathvariant="normal">F</mi><mi>p</mi></msub></math> (split), otherwise the group of elements of norm 1 in <span class="n"><math><msubsup><mi class="B" mathvariant="normal">F</mi><msup><mi>p</mi><mn>2</mn></msup><mo>×</mo></msubsup></math>,</span> of order <span class="n"><math><mi>p</mi><mo>+</mo><mn>1</mn></math>.</span></p>
+<h3>What is computed how</h3>
+<p>All numbers shown are exact, in integers. The page finds the points by trying all <span class="n"><math><mi>x</mi></math>,</span> and the group from the orders of all points. The engine computes the order, the group, the invariants and the twist again in its own way.</p>
+</div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
