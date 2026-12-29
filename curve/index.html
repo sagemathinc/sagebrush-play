@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>One elliptic curve over ℝ, ℚ and 𝔽ₚ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="curve.css">
+<link rel="modulepreload" href="../engine.js">
+<body>
+<canvas id="picture" aria-hidden="true"></canvas>
+<canvas id="light" aria-hidden="true"></canvas>
+<canvas id="moving" aria-hidden="true"></canvas>
+<main id="page" class="atR">
+ <div id="stage" role="group" aria-label="The curve, drawn in several ways. The points P and Q and the pair (a, b) can be dragged."></div>
+ <header>
+  <h1 id="title" aria-label="The equation of the curve"></h1>
+  <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button id="info" aria-label="What this is"><i>i</i></button>
+ </header>
+ <section id="curve" aria-label="The points of the curve">
+  <div id="facts"><p id="f1"></p><p id="f2"></p><p id="f3"></p></div>
+  <div id="points"><p id="p1"></p><p id="p2"></p><p id="p3"></p></div>
+  <div id="tools"><button id="sum" aria-label="A second point Q, and the sum P + Q"></button><button id="roots" aria-label="The roots in the complex x-plane"></button><button id="twist" aria-label="The quadratic twist"></button></div>
+ </section>
+ <section id="text" aria-label="What is computed"><p id="t1"></p><p id="t2"></p><p id="t3"></p><p id="t4"></p><p id="t5"></p></section>
+ <section id="strip" aria-label="The group of points"><p id="s1"></p><p id="s2"></p><button id="play" aria-label="Walk through the multiples of P" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="sign" d="M8 6v12M16 6v12"/></svg></button></section>
+ <section id="left"><p id="l1"></p><p id="l2"></p></section>
+ <section id="ab" aria-label="The plane of a and b"><p id="a1"></p>
+  <div id="denominator"><button id="up" aria-label="Finer grid">+</button><span id="dd"></span><button id="down" aria-label="Coarser grid">−</button></div>
+  <p id="a2">rank<i class="r0"></i>0<i class="r1"></i>1<i class="r2"></i>2<i class="r3"></i>3<i class="rs"></i>Δ = 0</p></section>
+ <p id="say" role="status"></p>
+ <nav id="doors" aria-label="Where to stand"><button id="toR" aria-label="over the real and complex numbers"></button><span aria-hidden="true">⊃</span><button id="toQ" aria-label="over the rational numbers"></button><span aria-hidden="true">→</span><b><button id="less" aria-label="The prime before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="toF"><span id="Fp"></span></button><button id="more" aria-label="The next prime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></b></nav>
+ <div class="knobs"><div id="kab" tabindex="0" role="group" aria-label="a and b: move with the arrow keys"></div><div id="kP" tabindex="0" role="group" aria-label="Point P: move with the arrow keys"></div><div id="kQ" tabindex="0" role="group" aria-label="Point Q: move with the arrow keys"></div></div>
+</main>
+<dialog id="sheet" aria-label="What this is">
+ <div id="top"><span>One curve, three fields</span><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <h2>This curve</h2>
+ <p id="x1"></p>
+ <p id="x2"></p>
+ <p id="x3"></p>
+ <p id="x4"></p>
+ <p id="x5"></p>
+ <p id="x11"></p>
+ <p id="x6"></p>
+ <p id="x7"></p>
+ <p id="x8"></p>
+ <p id="x9"></p>
+ <p id="x10"></p>
+ <h2>The doors</h2>
+ <p>One cubic <span class="m">y^2=x^3+ax+b</span> with rational <span class="m">a,b</span> is seen from three places. <span class="m">\Delta =-16(4a^3+27b^2)</span>, <span class="m">j=1728·4a^3/(4a^3+27b^2)</span>.</p>
+ <h3>ℝ and ℚ</h3>
+ <p>Over ℝ a finger sets <span class="m">a</span> and <span class="m">b</span> in hundredths. So they are rational already, and the door to ℚ leaves the curve as it is: −2.47 becomes −247/100. A point <span class="m">P</span> set by a finger is no rational point as a rule. Then it goes to the nearest one, along the curve, among the rational points found: all with <span class="m">x=p/q</span> in lowest terms, <span class="m">|p|\le 1000</span>, <span class="m">q\le 1000</span>. Nearest means: least distance in <span class="m">z</span>, on the same component if there is one. If none is found, <span class="m">P</span> becomes <span class="m">O</span>. Back to ℝ every rational point stays itself.</p>
+ <h3>ℚ to 𝔽ₚ</h3>
+ <p>Reduction modulo a prime <span class="m">p\le 97</span> needs an equation without <span class="m">p</span> in a denominator that is minimal at <span class="m">p</span>. If the given equation is one, it is reduced as it stands: −7/2 becomes 12 modulo 31, because 2 · 12 ≡ −7. If not, and <span class="m">p\ge 5</span>, the page puts <span class="m">x=x′/p^{2k}</span>, <span class="m">y=y′/p^{3k}</span> with the least <span class="m">k</span> that clears the denominators. For <span class="m">p=2</span> and <span class="m">3</span> it then takes the global minimal model, which may have the longer form <span class="m">y^2+a_1xy+a_3y</span> <span class="m">=x^3+a_2x^2+a_4x+a_6</span>. Modulo 2 the short form is always singular.</p>
+ <p>A rational point goes to its coordinates modulo <span class="m">p</span> in this equation, or to <span class="m">O</span> if <span class="m">p</span> divides their denominators. If <span class="m">p</span> doesn’t divide the discriminant of the model, this is a homomorphism <span class="m">E(\mathbb{Q})\to E(\mathbb{F}_p)</span>. So the multiples of <span class="m">P</span> go to the multiples of its reduction, and <span class="m">P+Q</span> to the sum.</p>
+ <p>If <span class="m">p</span> divides it, the reduced cubic has one singular point: a node, split if its two tangents are defined over 𝔽ₚ and nonsplit if not, or a cusp. The reduction is then a homomorphism only on the subgroup of the points that don’t go to the singular point. Where <span class="m">P</span> does go there, the page finds the places of <span class="m">nP</span> from the exact rational multiples.</p>
+ <h3>No door from 𝔽ₚ to ℚ</h3>
+ <p>Infinitely many rational curves reduce to the same one, and a point over 𝔽ₚ needn’t come from any rational point. So the way back only returns to the curve and the point you left. You may choose another <span class="m">(a,b)</span> or <span class="m">P</span> over 𝔽ₚ. The page then says that this is no longer the reduction, and forgets it on the way back.</p>
+ <div id="claims"></div>
+ <h2>Over ℝ and ℂ</h2>
+ <p><span class="m">\Lambda</span> is the group of integrals of <span class="m">dx/(2y)</span> over closed paths on <span class="m">E(\mathbb{C})</span>. <span class="m">\omega_1&gt;0</span> generates its real part. <span class="m">\omega_2</span> has positive imaginary part, and <span class="m">\Lambda =\mathbb{Z}\omega_1+\mathbb{Z}\omega_2</span>. The real part of <span class="m">\omega_2</span> is <span class="m">0</span> if <span class="m">\Delta &gt;0</span> and <span class="m">\omega_1/2</span> if <span class="m">\Delta &lt;0</span>. For the differential <span class="m">dx/y</span> every period is twice as large.</p>
+ <p>With the Weierstrass function <span class="m">℘</span> of <span class="m">\Lambda</span>, where <span class="m">g_2=-4a</span> and <span class="m">g_3=-4b</span>, the map</p>
+ <p class="f"><span class="m">z↦(℘(z),℘′(z)/2)</span></p>
+ <p>is an isomorphism of <span class="m">\mathbb{C}/ \Lambda</span> with <span class="m">E(\mathbb{C})</span>. Its inverse is the integral of <span class="m">dx/(2y)</span> from <span class="m">O</span> to <span class="m">P</span>. The same colour on the curve and in the parallelogram is the same <span class="m">z</span>; so the oval is the line <span class="m">\omega_2/2+\mathbb{R}</span>. The light moves with <span class="m">dz/dt=1</span> per second and is back after <span class="m">\omega_1</span> seconds. A point set by a finger lies at a multiple of <span class="m">\omega_1/1000</span>, plus <span class="m">\omega_2/2</span> on the oval, and keeps this place while <span class="m">a,b</span> move.</p>
+ <p>With <span class="m">M</span> the arithmetic-geometric mean, for <span class="m">\Delta &gt;0</span> and the roots <span class="m">e_1&gt;e_2&gt;e_3</span>:</p>
+ <p class="f"><span class="m">\omega_1=\frac{\pi }{M(\sqrt{e_1-e_3},\sqrt{e_1-e_2})}</span></p>
+ <p class="f"><span class="m">\omega_2=\frac{\pi i}{M(\sqrt{e_1-e_3},\sqrt{e_2-e_3})}</span></p>
+ <p>For <span class="m">\Delta &lt;0</span>, the real root <span class="m">e</span> and <span class="m">h=\sqrt{3e^2+a}</span>:</p>
+ <p class="f"><span class="m">\omega_1=\frac{2\pi }{M(2\sqrt{h},\sqrt{2h+3e})}</span></p>
+ <p class="f"><span class="m">\omega_2=\frac{\omega_1}{2}+\frac{\pi i}{M(2\sqrt{h},\sqrt{2h-3e})}</span></p>
+ <p><span class="m">\tau</span> is the representative of <span class="m">\omega_2/\omega_1</span> modulo <span class="m">\text{SL}_2(\mathbb{Z})</span> in the usual domain: <span class="m">|\tau |\ge 1</span>, real part above <span class="m">-1/2</span> and at most <span class="m">1/2</span>, and not negative if <span class="m">|\tau |=1</span>. As <span class="m">j</span> is real, <span class="m">\tau</span> stays on the bright line.</p>
+ <p>On <span class="m">4a^3+27b^2=0</span> write <span class="m">a=-3r^2</span>, <span class="m">b=2r^3</span>. The five marked points are the only hundredths on it here. For <span class="m">r&gt;0</span> there is a node with real tangents, and <span class="m">\omega_1</span> becomes infinite; for <span class="m">r&lt;0</span> an isolated point, and <span class="m">\omega_2</span> does; for <span class="m">r=0</span> a cusp, and both do. The button <span class="m">x\in \mathbb{C}</span> shows the three roots in the <span class="m">x</span>-plane with the curve on which the product of the distances to them is 1.</p>
+ <p>Two fingers or the wheel enlarge the curve. A double tap leads to a point, or back.</p>
+ <h2>Over ℚ</h2>
+ <p class="f"><span class="m">E(\mathbb{Q})≅\mathbb{Z}^{r}⊕E(\mathbb{Q})_{\text{tors}}</span></p>
+ <p>The circles are <span class="m">E(\mathbb{R})</span>: the coloured lines of the parallelogram, rolled up, because <span class="m">z</span> counts modulo <span class="m">\omega_1</span>. <span class="m">O</span> is at the top, <span class="m">z</span> runs against the clock, the inner circle is the oval. <span class="m">nP</span> lies at <span class="m">n·z(P)</span>.</p>
+ <p>Row <span class="m">n</span> shows all digits of the numerator (left) and the denominator (right) of <span class="m">x(nP)</span>. The dashed parabola has <span class="m">ĥ(P)\,n^2/\log 10</span> digits on each side. Here <span class="m">ĥ(P)</span> is the limit of <span class="m">h(nP)/n^2</span>, with <span class="m">h</span> the logarithm of the larger of <span class="m">|p|,q</span> in <span class="m">x=p/q</span>; many books take half of it. It is 0 exactly for torsion points.</p>
+ <p>The dots in the plane are the pairs <span class="m">(a,b)</span> with the denominator chosen by + and −. Their colour is the rank. These 1430 ranks and the generators were computed beforehand by the engine of this page. For other curves it is asked while you wait, and a rank is written only where its lower and its upper bound are the same.</p>
+ <p>Rank 0 or 1: from <span class="m">L(E,1)</span> and <span class="m">L′(E,1)</span> with error bounds (Gross and Zagier, Kolyvagin, modularity), or by descent. Rank 2 or more: that many independent points are known, and the upper bound comes from a 2-Selmer group. A class group in it may be bounded by the Riemann hypothesis for Hecke <span class="m">L</span>-functions of finite order. If the bounds differ, the sign of the functional equation says whether <span class="m">r</span> is odd, as <span class="m">r</span> is the order of vanishing; so bounds that differ by 1 decide the rank. Both theorems are from December 2026 (OpenAI). Their proofs are in Lean and were checked again by A. Sutherland; they aren’t in a journal yet. Generators are a basis modulo torsion. The proof uses heights in floating point with a margin.</p>
+ <h2>Over 𝔽ₚ</h2>
+ <p>An element is written as the whole number between <span class="m">-(p-1)/2</span> and <span class="m">(p-1)/2</span> that represents it (0 and 1 for <span class="m">p=2</span>). The square is <span class="m">\mathbb{F}_p×\mathbb{F}_p</span>; opposite edges are glued, and the pale points outside are the same points again. <span class="m">O</span> stands beside it.</p>
+ <p class="f"><span class="m">E(\mathbb{F}_p)≅\mathbb{Z}/m×\mathbb{Z}/n,\quad m|n</span></p>
+ <p><span class="m">G_1</span> has the order <span class="m">n</span>, <span class="m">G_2</span> the order <span class="m">m</span>. The dots under the square show <span class="m">iG_1+jG_2</span>, <span class="m">i</span> to the right and <span class="m">j</span> upwards; both directions close up. The colour says where in the group a point is. This choice of generators isn’t canonical. Points that the multiples of <span class="m">P</span> don’t reach are paler.</p>
+ <p>The line through <span class="m">P</span> and <span class="m">Q</span> has <span class="m">p</span> points, the small dots. They lie on one closed straight line of the torus, whose direction is the shortest vector <span class="m">(u,v)</span> with <span class="m">v≡\lambda u</span> for the slope <span class="m">\lambda</span>.</p>
+ <p>The Frobenius map satisfies <span class="m">T^2-tT+p=0</span>, with <span class="m">t=p+1-\#E(\mathbb{F}_p)</span>. The half circle is <span class="m">|T|=\sqrt{p}</span>, and <span class="m">\pi</span> the root with positive imaginary part; its real part is <span class="m">t/2</span>, and the numbers under the axis are values of <span class="m">t</span>. The bar at <span class="m">t</span> counts the pairs <span class="m">(a,b)</span> with this trace: <span class="m">H(4p-t^2)·(p-1)/2</span> of them, <span class="m">H</span> being the Hurwitz class number. In the scale drawn the bars have together the area of the half disc.</p>
+ <p>In the plane each of the <span class="m">p^2</span> pairs has the colour of its <span class="m">t</span>: blue for more points than <span class="m">p+1</span>, red for fewer, dark for <span class="m">t=0</span> (supersingular, for <span class="m">p\ge 5</span>), orange for <span class="m">\Delta =0</span>. The twist is <span class="m">E′:\,dy^2=x^3+ax+b</span> with a nonsquare <span class="m">d</span>; for each <span class="m">x</span> the two curves have together two solutions, so <span class="m">\#E+\#E′=2p+2</span>. For <span class="m">p=2</span> and <span class="m">3</span> bars, plane and twist are left out, because not every curve has the short form there.</p>
+ <p>At a cusp the smooth points form the group 𝔽ₚ, at a split node the multiplicative group of 𝔽ₚ with <span class="m">p-1</span> elements, at a nonsplit one the elements of norm 1 of the field with <span class="m">p^2</span> elements, <span class="m">p+1</span> of them.</p>
+ <h2>What is computed how</h2>
+ <p>In whole numbers, by the page itself: Δ, <span class="m">j</span>, the rational points found, their sums and multiples, the minimal model, the reduction, all points over 𝔽ₚ and the group. By the engine (Sagebrush, running in this page): conductor, torsion, Kodaira symbols, rank bounds, and once more the trace, the group and the invariants over 𝔽ₚ; this sheet says if the two differ. The periods and <span class="m">ĥ(P)</span> are rounded correctly from enclosures. Before the engine answers, the page shows twelve digits of the periods from floating point, and “≈” before them. The pictures, <span class="m">z(P)</span>, and the coordinates of a point set by a finger are floating point.</p>
+</dialog>
+<script type="module" src="main.js"></script>
