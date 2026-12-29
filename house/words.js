@@ -20,7 +20,7 @@ export function words(E, id, made) {
  return [equation(E.a), ""];
 }
 // a formula as one row of letters, for a sign: [text, level (0, 1 above, -1 below), slanted]
-const LETTER = { Z: "ℤ", Q: "ℚ", R: "ℝ", C: "ℂ", F: "𝔽" }, SIGN = { cong: " ≅ ", approx: " ≈ ", times: " × ", quad: "    ", cdot: " · ", ldots: "…", le: " ≤ " };
+const LETTER = { Z: "ℤ", Q: "ℚ", R: "ℝ", C: "ℂ", F: "𝔽" }, SIGN = { cong: " ≅ ", approx: " ≈ ", times: " × ", quad: "    ", cdot: " · ", ldots: "…", le: " ≤ ", to: " → ", in: " ∈ ", int: "∫", ge: " ≥ ", "{": "{", "}": "}" };
 export function row(tex) {
  let i = 0; const out = [], put = (t, level, slant = false) => { const l = out.at(-1); if (l && l[1] === level && l[2] === slant) l[0] += t; else out.push([t, level, slant]); };
  const arg = (level) => { if (tex[i] === "{") { i++; run(level); i++; } else one(level); };

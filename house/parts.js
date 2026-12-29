@@ -31,7 +31,7 @@ export const KINDS = {
    for (let i = 0; i < n; i++) { const a = l.pts[i ? i - 1 : l.closed ? n - 1 : 0], b = l.pts[i < n - 1 ? i + 1 : l.closed ? 0 : i], u = to(b).map((x, j) => x - to(a)[j]), s = hypot(...u) || 1, N = [-u[2] / s, 0, u[0] / s]; for (const y of [-q, q]) rows.push(...to(l.pts[i], y), ...N, ...dimmed(l.cols[i], 1.5 * l.cols[i][3])); } for (let i = 0; i < m; i++) { if (gap(i)) continue; const j = (i + 1) % n; index.push(2 * i, 2 * i + 1, 2 * j + 1, 2 * i, 2 * j + 1, 2 * j); } glass.push([rows, index]); }
   for (const l of r.axes) lines.push({ ...l, pts: l.pts.map((p) => to(p)), halo: 0.03, core: 0.004 });
   const spots = orbit(E, 9).map(({ n, P }) => ({ n, P, at: P && r.place(...A.log(M.real(P))) })).filter((s) => s.at && abs(s.at[2]) < 1 && abs(s.at[0]) < 1), points = spots.map((s) => ({ at: to(s.at), col: COLOUR.Q, size: 0.20 }));
-  return { lines, glass, points, spots, glow: COLOUR.R, place: (P) => { const s = r.place(...A.log(M.real(P))); return s && to(s); }, pools: [{ at: [0, 0, null], r: [width * 0.52, 2.2], col: dimmed(COLOUR.R, 0.32) }] };
+  return { lines, glass, points, spots, glow: COLOUR.R, at: (u, o) => { const s = r.place(u, o); return s && abs(s[2]) < 1 && abs(s[0]) < 1 ? to(s) : null; }, place: (P) => { const s = r.place(...A.log(M.real(P))); return s && to(s); }, pools: [{ at: [0, 0, null], r: [width * 0.52, 2.2], col: dimmed(COLOUR.R, 0.32) }] };
  },
  // E(C): the lattice is the floor, the torus above it has its angles
  "complex-torus"({ lift }, E) { const A = M.analytic(E), t = R.complexRoom(E, A, lift); return { ...t, A, glow: COLOUR.C, pools: [{ at: [0, 0, null], r: 1.2, col: dimmed(COLOUR.C, 0.30) }] }; },

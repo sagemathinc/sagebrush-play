@@ -117,8 +117,8 @@ export function show(doc, on = {}) {
  // what is to be drawn for an eye: vr: { plain, fly } for a headset (there the lens is wide, and what is far stays plain)
  function scene(c, vr = null) {
   const cam = vr ? { ...c, x: 1000, y: 1000, focus: 560 } : c, things = [], own = H.inside(c.eye), near = own && c.eye[2] > own.z0 ? [own, ...(vr ? [] : own.doors.map((d) => (d.a === own ? d.b : d.a)).filter((r) => r.z0 === own.z0).sort((a, b) => gap(a, c.eye) - gap(b, c.eye)).slice(0, 2))] : []; seen = look(cam, vr);
-  for (const r of seen) { const far = vr && gap(r, c.eye) > (vr.plain ? 14 : 22); if (near.includes(r)) things.push({ item: r.wall, dim: 1 }, { item: r.floor, dim: 1, mirror: r.number }); else things.push({ item: r.shell, dim: 1 }); if (!far) things.push(...(vr ? r.few : [{ item: r.edge, dim: 1 - 0.25 * glass }, ...r.things])); } things.push({ item: signs, dim: 1 }); if (vr && own) { hang(own); if (board) things.push({ item: board, dim: 1 }); }
-  return { things, how: { mirrors: vr?.plain ? [] : near.filter((r) => seen.has(r)).map((r) => ({ id: r.number, z: r.z0, things: r.few })), live: still.matches ? 0 : 1, fog: glass ? 500 * glass + 14 : 14, thin: 0.028, glass } };
+  for (const r of seen) { const far = vr && gap(r, c.eye) > (vr.plain ? 14 : 22); if (near.includes(r)) things.push({ item: r.wall, dim: 1 }, { item: r.floor, dim: 1, mirror: r.number }); else things.push({ item: r.shell, dim: 1 }); if (!far) things.push(...(vr ? r.few : [{ item: r.edge, dim: 1 - 0.25 * glass }, ...r.things])); } things.push({ item: signs, dim: 1 }); const carried = on.more?.(c, performance.now(), vr && api.vr) ?? []; things.push(...carried.filter((t) => !t.only)); if (vr && own) { hang(own); if (board) things.push({ item: board, dim: 1 }); }
+  return { things, how: { mirrors: vr?.plain ? [] : near.filter((r) => seen.has(r)).map((r) => ({ id: r.number, z: r.z0, things: [...r.few, ...carried.filter((t) => t.room === r.id)] })), live: still.matches ? 0 : 1, fog: glass ? 500 * glass + 14 : 14, thin: 0.028, glass } };
  }
  // the formulas of the room as a sign in the room: only in a headset, where the page itself is not seen
  function hang(r) {
@@ -135,5 +135,5 @@ export function show(doc, on = {}) {
  }
  new ResizeObserver(size).observe(stage); size(); requestAnimationFrame(draw); G.lose(() => { $("nothing").hidden = false; });
  const api = { G, house: () => H, get hands() { return hands; }, scene, changed(on_) { away = on_; const me = hands.me; if (on_) { if (hands.state.mode === "glass") hands.leave(); if (hands.state.mode === "fly") hands.mode("walk"); hands.shift(me.p); glass = 0; } else { boarded = null; board?.free(); board = null; hands.shift(me.p); size(); } } };
- return { load, hands, api, visit, get house() { return H; }, get seen() { return [...seen].map((r) => r.id); }, get dpr() { return dpr; } };
+ return { load, hands, api, visit, again() { where = null; boarded = null; }, get house() { return H; }, get seen() { return [...seen].map((r) => r.id); }, get dpr() { return dpr; } };
 }

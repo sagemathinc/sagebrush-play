@@ -1,15 +1,17 @@
 // The page: six curves, for each its house.
-import { CURVES } from "./data.js"; import * as M from "./math.js"; import { curveHouse } from "./curve-house.js"; import { show } from "./show.js"; import { words, row, equation, group } from "./words.js"; import { offer } from "./vr.js"; import { $, setFormula } from "./look.js";
+import { CURVES } from "./data.js"; import * as M from "./math.js"; import { curveHouse } from "./curve-house.js"; import { show } from "./show.js"; import { words, row, equation, group } from "./words.js"; import { offer } from "./vr.js"; import { carrying } from "./carrying.js"; import { $, setFormula } from "./look.js";
 const PATHS = { walk: "M13 4.5a1.4 1.4 0 1 0 .1 0M12.5 9l-3 1.6-1 3M12.5 9l-1 5.2 3 2.6.8 4M11.5 14.2l-1.4 3.6-2.6 2.6M12.5 9l2.2 2.6 2.8.8", glass: "M4.5 8 12 4l7.500 4v8L12 20l-7.500-4zM4.500 8l7.500 4 7.500-4M12 12v8", fly: "M12 14c-2-4-5.500-6-9.500-6 1 3.500 4 6.500 8 7.500M12 14c2-4 5.500-6 9.500-6-1 3.500-4 6.500-8 7.500M12 13v6" };
 let E, chosen = 1, doc, room = "hall";
 const docOf = (i) => { chosen = i; E = CURVES[i]; const L = M.lfunction(E), primes = [...new Set([...M.sieve(97), ...E.bad.map((b) => b[0])])].sort((a, b) => a - b); $("title").firstChild.textContent = E.label; $("title").setAttribute("aria-label", `The curve ${E.label}`); return (doc = curveHouse(E, primes, (p) => L.ap.get(p))); };
 const icon = (m) => $("mode").querySelector("path").setAttribute("d", PATHS[m]);
-const said = (id, H) => words(E, id, H.objects.find((q) => q.room === id && q.made && q.kind !== "pillar")?.made), tell = (id, H) => { room = id; said(id, H).concat("", "").slice(0, 2).forEach((t, i) => { const e = $(`t${i + 1}`); e.classList.toggle("none", !t); if (t) setFormula(e, t); }); }; // (only hidden, never emptied: setFormula remembers what stands there)
-const S = show(docOf(chosen), { mode: icon, room: tell, text: (id, H) => said(id, H).filter(Boolean).map(row), hand: () => $("hint").classList.add("gone") }); icon("walk");
+let C = null;
+const said = (id, H) => C?.words(id) ?? words(E, id, H.objects.find((q) => q.room === id && q.made && q.kind !== "pillar")?.made), tell = (id, H) => { room = id; said(id, H).concat("", "").slice(0, 2).forEach((t, i) => { const e = $(`t${i + 1}`); e.classList.toggle("none", !t); if (t) setFormula(e, t); }); }; // (only hidden, never emptied: setFormula remembers what stands there)
+const S = show(docOf(chosen), { mode: icon, room: tell, text: (id, H) => said(id, H).filter(Boolean).map(row), more: (c, now, vr) => C?.more(c, now, vr), tapped: (hit, x, y) => S.hands.state.mode !== "glass" && !!C?.touch(S.hands.ray(x, y), hit?.far), hand: () => $("hint").classList.add("gone") }); if (S) { C = carrying({ G: S.api.G, S, curve: () => E }); S.carry = C; } icon("walk");
 $("mode").addEventListener("click", () => { const h = S.hands, m = h.state.mode; if (m === "walk") h.mode("glass"); else if (m === "glass") { h.leave(); h.mode("fly"); } else h.mode("walk"); });
 
-// - the choice of the curve: the house changes round the visitor
-const rows = CURVES.map((c, i) => { const b = document.createElement("button"), l = document.createElement("b"), e = document.createElement("span"), g = document.createElement("span"); l.textContent = c.label; b.append(l, e, g); b.addEventListener("click", () => { $("choice").close(); if (i !== chosen) S.load(docOf(i), true); }); $("six").append(b); return [b, () => { setFormula(e, equation(c.a)); setFormula(g, group(c.r, c.tors)); }]; });
+// - the choice of the curve: the house changes round the visitor; a point one carries stays behind
+const change = (i) => { C.drop(true); S.load(docOf(i), true); };
+const rows = CURVES.map((c, i) => { const b = document.createElement("button"), l = document.createElement("b"), e = document.createElement("span"), g = document.createElement("span"); l.textContent = c.label; b.append(l, e, g); b.addEventListener("click", () => { $("choice").close(); if (i !== chosen) change(i); }); $("six").append(b); return [b, () => { setFormula(e, equation(c.a)); setFormula(g, group(c.r, c.tors)); }]; });
 $("title").addEventListener("click", () => { $("choice").showModal(); rows.forEach(([b, write], i) => { b.setAttribute("aria-pressed", String(i === chosen)); write(); }); });
 for (const [button, sheet] of [["leave", "choice"], ["close", "sheet"]]) $(button).addEventListener("click", () => $(sheet).close());
 
@@ -29,5 +31,5 @@ $("info").addEventListener("click", () => {
 
 if (matchMedia("(pointer: coarse)").matches) $("hint").append(document.createElement("i")); else for (const k of ["W", "A", "S", "D", "G", "X"]) { const b = document.createElement("b"); b.textContent = k; $("hint").append(b); }
 setTimeout(() => $("hint").classList.add("gone"), 9000); document.fonts?.ready.then(() => { if (S) tell(room, S.house); });
-if (S) $("stage").sagebrush = Object.assign(S, { choose: (i) => S.load(docOf(i), true) }); // for tests, as in the 3D view
+if (S) $("stage").sagebrush = Object.assign(S, { choose: change }); // for tests, as in the 3D view
 if (S) offer($("vr"), S.api);
