@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>The volume of a ball</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="../three/three.module.js">
+<body>
+<main id="page" class="pyramids">
+ <header>
+  <h1>Volume of a ball</h1>
+  <button id="why" aria-label="Exact statement"><span>i</span></button>
+ </header>
+ <p id="about1" class="only1 lead">Ball of radius <math><mi>R</mi><mo>=</mo><mn>1</mn><mtext>,</mtext></math> cut from its centre into <math><mi>N</mi></math> pyramids.</p>
+ <p id="about2" class="only2 lead">Ball of radius <math><mi>R</mi><mo>=</mo><mn>1</mn><mtext>.</mtext></math> One plane cuts it, and a cylinder with two cones removed, in equal areas.</p>
+ <section id="stage">
+  <canvas id="picture" aria-hidden="true"></canvas>
+  <div id="left" class="tag">ball</div><div id="right" class="tag">cylinder, two cones removed</div>
+  <div id="side1" class="tag"><math><mi>R</mi></math></div><div id="side2" class="tag"><math><mi>z</mi></math></div><div id="side3" class="tag"><math><msqrt><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt></math></div>
+  <div id="hint" class="tag">drag to turn</div>
+  <p id="nothing" hidden>No picture: this browser has no WebGL. The numbers don’t depend on it.</p>
+ </section>
+ <section id="panel">
+  <div id="scrub">
+   <span id="end0">ball</span>
+   <div id="rail" role="slider" tabindex="0" aria-label="Unfold the ball" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div><div id="knob"></div></div>
+   <span id="end1">unfolded</span>
+  </div>
+  <div class="quantity">
+   <button id="less" aria-label="Fewer pyramids"><svg viewBox="0 0 28 28"><path d="M7 14h14"/></svg></button>
+   <div id="count" aria-live="polite"><span class="only1"><math><mi>N</mi><mo>=</mo><mn>20</mn><mo>·</mo><msup><mn>4</mn><mn id="k">…</mn></msup><mo>=</mo><mn id="N">…</mn></math></span><span class="only2"><math><mi>z</mi><mo>=</mo><mn id="z">…</mn></math></span></div>
+   <button id="more" aria-label="More pyramids"><svg viewBox="0 0 28 28"><path d="M7 14h14M14 7v14"/></svg></button>
+  </div>
+  <div class="only1">
+   <math display="block"><mtable class="sum now"><mtr><mtd><mfrac><mn>1</mn><mn>3</mn></mfrac></mtd><mtd><mo>·</mo></mtd><mtd><mn id="A">…</mn></mtd><mtd><mo>·</mo></mtd><mtd><mn id="h">…</mn></mtd><mtd><mo>=</mo></mtd><mtd><mn id="V">…</mn></mtd></mtr><mtr><mtd></mtd><mtd></mtd><mtd><mtext>sum of the</mtext></mtd><mtd></mtd><mtd><mtext>mean height</mtext></mtd><mtd></mtd><mtd><mtext>volume of</mtext></mtd></mtr><mtr><mtd></mtd><mtd></mtd><mtd><mtext>base areas</mtext></mtd><mtd></mtd><mtd><mtext>(weighted by area)</mtext></mtd><mtd></mtd><mtd><mtext>N pyramids</mtext></mtd></mtr></mtable></math>
+   <p class="small">Limits as <math><mi>N</mi><mo>→</mo><mi>∞</mi><mtext>:</mtext></math></p>
+   <math display="block"><mtable class="sum"><mtr><mtd><mfrac><mn>1</mn><mn>3</mn></mfrac></mtd><mtd><mo>·</mo></mtd><mtd><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup></mtd><mtd><mo>·</mo></mtd><mtd><mi>R</mi></mtd><mtd><mo>=</mo></mtd><mtd><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup></mtd></mtr></mtable></math>
+  </div>
+  <div class="only1 rest">
+   <math display="block"><mtable class="bounds"><mtr><mtd><mn id="low">…</mn></mtd><mtd><mo>&lt;</mo></mtd><mtd><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><mo>≈</mo><mn>4.1888</mn></mtd><mtd><mo>&lt;</mo></mtd><mtd><mn id="high">…</mn></mtd></mtr><mtr><mtd><mtext>inscribed</mtext></mtd><mtd></mtd><mtd><mtext>ball</mtext></mtd><mtd></mtd><mtd><mtext>circumscribed</mtext></mtd></mtr></mtable></math>
+   <p class="small">Circumscribed: each pyramid enlarged until its base touches the sphere.</p>
+  </div>
+  <div class="only2">
+   <math display="block"><mtable class="cuts"><mtr><mtd><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup></mtd><mtd><mo form="prefix">−</mo></mtd><mtd><mi>π</mi><msup><mi>z</mi><mn>2</mn></msup></mtd><mtd><mo>=</mo></mtd><mtd><mi>π</mi><mo stretchy="false">(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mtext>section of</mtext></mtd><mtd></mtd><mtd><mtext>section of</mtext></mtd><mtd></mtd><mtd><mtext>section of</mtext></mtd></mtr><mtr><mtd><mtext>the cylinder</mtext></mtd><mtd></mtd><mtd><mtext>a cone</mtext></mtd><mtd></mtd><mtd><mtext>the ball</mtext></mtd></mtr></mtable></math>
+   <p class="small">For <math><mi>R</mi><mo>=</mo><mn>1</mn></math> and <math><mi>z</mi><mo>=</mo><mn id="z2">…</mn><mtext>:</mtext></math></p>
+   <math display="block"><mtable class="cuts"><mtr><mtd><mi>π</mi></mtd><mtd><mo form="prefix">−</mo></mtd><mtd><mn id="cone">…</mn><mi>π</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn id="disc">…</mn><mi>π</mi></mtd></mtr></mtable></math>
+   <p class="line">Each yellow area <math><mo>≈</mo><mn id="area">…</mn></math></p>
+   <p class="line">Volume below the plane, each <math><mo>≈</mo><mn id="below">…</mn></math></p>
+  </div>
+  <div class="only2 rest">
+   <math display="block"><mtable class="cuts"><mtr><mtd><mn>2</mn><mi>π</mi></mtd><mtd><mo form="prefix">−</mo></mtd><mtd><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>π</mi></mtd><mtd><mo>=</mo></mtd><mtd><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi></mtd></mtr><mtr><mtd><mtext>cylinder</mtext></mtd><mtd></mtd><mtd><mtext>two cones</mtext></mtd><mtd></mtd><mtd><mtext>volume of the ball</mtext></mtd></mtr></mtable></math>
+  </div>
+  <div id="ways">
+   <button id="way1" aria-pressed="true">Pyramids</button><button id="way2" aria-pressed="false">Sections</button>
+  </div>
+ </section>
+</main>
+<dialog aria-labelledby="about">
+<div id="bar"><h2 id="about">Exact statement</h2>
+<button id="close" aria-label="Close"><svg viewBox="0 0 28 28"><path d="M7 7l14 14M7 21 21 7"/></svg></button></div>
+<p><math><mi>B</mi></math> is the closed ball of radius <math><mi>R</mi></math> about 0 in <math><msup><mi>ℝ</mi><mn>3</mn></msup><mtext>.</mtext></math> All numbers on the page are for <math><mi>R</mi><mo>=</mo><mn>1</mn><mtext>;</mtext></math> volumes scale by <math><msup><mi>R</mi><mn>3</mn></msup><mtext>.</mtext></math> Claim: <math><mi>vol</mi><mspace width="0.17em"/><mi>B</mi><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mtext>.</mtext></math></p>
+<h3>1. Pyramids</h3>
+<p><b>Cutting.</b> Start with the 20 spherical triangles of a regular icosahedron. One step cuts each triangle into four, joining the midpoints of its sides by arcs of great circles. After <math><mi>k</mi></math> steps there are <math><mi>N</mi><mo>=</mo><mn>20</mn><mo>·</mo><msup><mn>4</mn><mi>k</mi></msup></math> triangles; here <math><mn>0</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mn>4</mn><mtext>.</mtext></math></p>
+<p><b>Pyramids.</b> For a spherical triangle with vertices <math><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></math> let <math><mi>T</mi></math> be the convex hull of <math><mn>0</mn><mo>,</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mtext>.</mtext></math> Its base is the flat triangle <math><mi>a</mi><mi>b</mi><mi>c</mi><mtext>,</mtext></math> of area <math><msub><mi>A</mi><mi>T</mi></msub><mtext>,</mtext></math> in a plane at distance <math><msub><mi>h</mi><mi>T</mi></msub></math> from 0. So <math><mi>vol</mi><mspace width="0.17em"/><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>A</mi><mi>T</mi></msub><msub><mi>h</mi><mi>T</mi></msub><mtext>.</mtext></math> Put</p>
+<math display="block"><mi>A</mi><mo>=</mo><munder><mo>∑</mo><mi>T</mi></munder><msub><mi>A</mi><mi>T</mi></msub><mo>,</mo><mspace width="1em"/><mi>h</mi><mo>=</mo><mfrac><mn>1</mn><mi>A</mi></mfrac><munder><mo>∑</mo><mi>T</mi></munder><msub><mi>A</mi><mi>T</mi></msub><msub><mi>h</mi><mi>T</mi></msub><mo>.</mo></math>
+<p>So <math><mi>h</mi></math> is the mean height, weighted by base area, and by definition</p>
+<math display="block"><munder><mo>∑</mo><mi>T</mi></munder><mi>vol</mi><mspace width="0.17em"/><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>·</mo><mi>A</mi><mo>·</mo><mi>h</mi><mo>.</mo></math>
+<svg class="figure" viewBox="0 0 280 150" aria-hidden="true">
+<path fill="#145842" fill-opacity=".14" stroke="#145842" stroke-width="1.6" d="M140 140 56.900 20H223.100Z"/>
+<path fill="#ffbf61" d="M140 140 71.700 41.400A120 120 0 0 1 208.300 41.400Z"/>
+<path fill="#df591e" d="M140 140 71.700 41.400H208.300Z"/>
+<path fill="none" stroke="#fff8e8" stroke-width="1.5" d="M140 140V41.400"/>
+<g font-size="18" font-style="italic" fill="#fff8e8"><text x="146" y="84">h</text></g>
+<g font-size="18" fill="currentColor"><text x="135" y="156">0</text></g>
+</svg>
+<p><b>Bounds</b> (the figure is a plane section). Let <math><mi>S</mi></math> be the part of <math><mi>B</mi></math> on the rays from 0 through the spherical triangle. Since <math><mi>B</mi></math> is convex, <math><mi>T</mi><mo>⊂</mo><mi>S</mi><mtext>.</mtext></math> Enlarge <math><mi>T</mi></math> from 0 by the factor <math><mi>R</mi><mo>/</mo><msub><mi>h</mi><mi>T</mi></msub><mtext>.</mtext></math> Its base then touches the sphere, so the enlarged pyramid, called circumscribed on the page, contains <math><mi>S</mi><mtext>.</mtext></math> The sets <math><mi>S</mi></math> cover <math><mi>B</mi></math> and meet only in their boundaries. Hence</p>
+<math display="block"><munder><mo>∑</mo><mi>T</mi></munder><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>A</mi><mi>T</mi></msub><msub><mi>h</mi><mi>T</mi></msub><mo>&lt;</mo><mi>vol</mi><mspace width="0.17em"/><mi>B</mi><mo>&lt;</mo><munder><mo>∑</mo><mi>T</mi></munder><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>A</mi><mi>T</mi></msub><mfrac><msup><mi>R</mi><mn>3</mn></msup><msubsup><mi>h</mi><mi>T</mi><mn>2</mn></msubsup></mfrac><mo>.</mo></math>
+<p><b>Limit.</b> As <math><mi>k</mi><mo>→</mo><mi>∞</mi><mtext>,</mtext></math> the diameters of the triangles tend to 0 uniformly, so <math><msub><mi>h</mi><mi>T</mi></msub><mo>→</mo><mi>R</mi></math> uniformly and both bounds have the limit <math><mi>vol</mi><mspace width="0.17em"/><mi>B</mi><mtext>.</mtext></math> Also <math><mi>A</mi><mo>→</mo><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mtext>,</mtext></math> the area of the sphere, which is used here and not proved. So <math><mi>vol</mi><mspace width="0.17em"/><mi>B</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>·</mo><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mo>·</mo><mi>R</mi><mtext>.</mtext></math></p>
+<p><b>Unfolding.</b> Each pyramid moves rigidly; no size changes. The bases come to lie on a flat net of the icosahedron, enlarged so that they don’t overlap. For <math><mi>k</mi><mo>≥</mo><mn>1</mn></math> they aren’t all congruent, so there are gaps.</p>
+<h3>2. Sections</h3>
+<p>The plane at height <math><mi>z</mi><mtext>,</mtext></math> <math><mo form="prefix">−</mo><mi>R</mi><mo>≤</mo><mi>z</mi><mo>≤</mo><mi>R</mi><mtext>,</mtext></math> meets <math><mi>B</mi></math> in a disc. Its radius is <math><msqrt><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt><mtext>,</mtext></math> by the right triangle drawn in the ball. Take the cylinder <math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>≤</mo><msup><mi>R</mi><mn>2</mn></msup><mtext>,</mtext></math> <math><mo form="prefix">−</mo><mi>R</mi><mo>≤</mo><mi>z</mi><mo>≤</mo><mi>R</mi><mtext>,</mtext></math> and remove the double cone <math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>≤</mo><msup><mi>z</mi><mn>2</mn></msup><mtext>.</mtext></math> The cone <math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup></math> has radius <math><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo></math> at height <math><mi>z</mi><mtext>,</mtext></math> so the plane meets what is left in a ring with radii <math><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo></math> and <math><mi>R</mi><mtext>.</mtext></math> Both areas are <math><mi>π</mi><mo stretchy="false">(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mtext>.</mtext></math></p>
+<p>Cavalieri’s principle: solids whose sections at every height have equal areas have equal volumes. The cylinder has volume <math><mn>2</mn><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mtext>,</mtext></math> each of the two cones <math><mfrac><mn>1</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mtext>.</mtext></math> So</p>
+<math display="block"><mi>vol</mi><mspace width="0.17em"/><mi>B</mi><mo>=</mo><mn>2</mn><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mo>−</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup><mo>.</mo></math>
+<p>The same holds for the parts below any plane. For <math><mi>R</mi><mo>=</mo><mn>1</mn></math> their volume is <math><mi>π</mi><mo stretchy="false">(</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>+</mo><mi>z</mi><mo>−</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msup><mi>z</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mtext>.</mtext></math></p>
+<h3>What is computed</h3>
+<p>For the first part the engine sums over the pyramids in interval arithmetic with 80 binary places, rounded outwards. One of the 20 congruent faces is computed. Both bounds are proved: the lower is rounded down, the upper up. <math><mi>A</mi></math> and <math><mi>h</mi></math> are proved to be rounded correctly in the last digit shown.</p>
+<p>For the second part <math><mi>z</mi></math> is a multiple of <math><mfrac><mn>1</mn><mn>50</mn></mfrac><mtext>.</mtext></math> The factors before <math><mi>π</mi></math> are exact, and the decimals are rounded correctly, from an enclosure of <math><mi>π</mi></math> by Machin’s formula. The pictures are drawn in floating point.</p>
+<p><b>Parameters.</b> <math><mi>k</mi></math> in the first part, <math><mi>z</mi></math> in the second. The bounds hold for any division of the sphere into geodesic triangles, each inside an open hemisphere.</p>
+</dialog>
+<script type="module" src="main.js"></script>
