@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>One elliptic curve over ℚ, a house</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="house.css">
+<body>
+<section id="stage" tabindex="0" role="application" aria-label="A house to walk in. W A S D walk, the arrow keys walk and turn, G flies, X makes the walls glass, Escape goes back.">
+ <canvas id="picture" aria-hidden="true"></canvas>
+ <p id="nothing" hidden>No picture: this browser has no WebGL 2.</p>
+ <div id="stick" hidden><i></i></div>
+</section>
+<header><button id="title" aria-label="The curve"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div id="right"><button id="info" aria-label="Conventions"><i>i</i></button><button id="vr" hidden aria-label="In a headset" aria-pressed="false">VR</button><canvas id="plan" aria-label="The plan of the house, north up"></canvas></div></header>
+<div id="say" aria-live="polite"><p id="t1"></p><p id="t2"></p></div>
+<button id="mode" aria-label="Walk, glass, fly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/></svg></button>
+<div id="hint" aria-hidden="true"></div>
+<dialog id="choice"><button id="leave" aria-label="Close">×</button><div id="six"></div></dialog>
+<dialog id="sheet"><button id="close" aria-label="Close">×</button><div id="exact"></div></dialog>
+<script type="module" src="main.js"></script>

@@ -1,0 +1,42 @@
+:root{color-scheme:dark;--ground:#070813;--glow:#181c43;--sheet:#10132a;--ink:#f6f4ff;--soft:#c9cce2;--line:#fff3e54d;--moving:#ffd98f}
+html,body{height:100%;margin:0;overflow:hidden;background:#070813;touch-action:none}
+#stage{position:fixed;inset:0;border-radius:0;outline:none;touch-action:none;cursor:default}
+#picture{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nothing{position:absolute;inset:40% 20px auto;text-align:center}
+header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+header button{pointer-events:auto}
+#title{display:flex;align-items:center;gap:4px;height:44px;padding:0 8px 0 14px;border-radius:22px;font-size:22px;background:#0c0f26a0;border:1px solid var(--line);color:var(--ink)}
+#title svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#vr{width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;background:#0c0f26a0;border:1px solid var(--line);color:var(--ink)}
+#vr[hidden]{display:none}
+#info{width:44px;height:44px;padding:0;border-radius:50%;font-size:21px;background:#0c0f26a0;border:1px solid var(--line);color:var(--ink)}
+#plan{width:72px;height:180px;pointer-events:auto;cursor:pointer;border-radius:12px;background:#070813a0}
+#say{position:fixed;left:0;right:0;bottom:0;padding:34px max(80px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none;background:linear-gradient(#07081300,#070813c0)}
+#say p{margin:0 0 6px;font-size:18px;line-height:1.35;white-space:nowrap;color:var(--ink);text-shadow:0 0 6px #070813,0 0 3px #070813}
+#say math{math-style:normal}
+.none{display:none}
+#mode{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;background:#0c0f26c0;border:1px solid var(--line);color:var(--ink)}
+#mode svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#stick{position:absolute;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff0a;pointer-events:none}
+#stick[hidden]{display:none}
+#stick i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#ffd98fb0,#ffd98f30)}
+#hint{position:fixed;left:0;right:0;bottom:130px;display:flex;justify-content:center;gap:8px;pointer-events:none;transition:opacity .8s}
+#hint.gone{opacity:0}
+#hint b{font-size:16px;line-height:30px;min-width:18px;padding:0 8px;height:30px;border:1px solid var(--line);border-radius:8px;background:#0c0f26c0;text-align:center;font-weight:400}
+#hint i{width:112px;height:112px;border-radius:50%;border:1px solid #ffffff50;margin-right:auto;margin-left:26px;background:radial-gradient(#ffd98f60 0 20px,#ffffff08 21px)}
+dialog{touch-action:auto}
+dialog>button:first-child{background:#1c2048;color:var(--ink);border:1px solid var(--line);position:sticky;top:0;float:right;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;z-index:1}
+#six{clear:both;display:grid;gap:8px;padding-top:8px}
+#six button{display:grid;grid-template-columns:1fr auto;align-items:baseline;justify-items:start;justify-content:stretch;row-gap:3px;text-align:left;height:auto;min-height:62px;padding:8px 14px 10px;border-radius:16px;color:var(--ink);background:#0c0f26;border:1px solid var(--line)}
+#six b{font-weight:400;font-size:20px}
+#six span{display:block;font-size:17px;min-width:0;white-space:nowrap;overflow:hidden}#six span:nth-child(2){grid-row:2;grid-column:1/3;justify-self:stretch;display:grid;justify-content:start}
+#choice{width:min(400px,92vw);min-width:0;box-sizing:border-box}
+#six span:last-child{color:var(--soft)}
+#six button[aria-pressed="true"]{border-color:var(--moving)}
+#exact{max-width:540px}
+#exact p{font-size:17px;line-height:1.55;margin:0 0 10px}
+#exact .head{font-size:20px;color:var(--moving);margin:18px 0 6px}
+#exact .f{font-size:19px}
+@media(min-width:760px) and (min-height:560px){#title{font-size:26px}#plan{width:130px;height:290px}#say p{font-size:22px}}
+@media(max-height:480px){#plan{height:110px;width:60px}#say p{font-size:16px}}
