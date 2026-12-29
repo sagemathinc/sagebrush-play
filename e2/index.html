@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f3">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Monodromy of zⁿ − nz + c</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<canvas id="back" aria-hidden="true"></canvas>
+<canvas id="front" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <button id="again" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M7 8.5A6.5 6.5 0 1 1 5.6 13M7 4.5v4h4"/></svg></button>
+    <nav aria-label="The degree n"><button id="n2" class="deg">n = 2</button><button id="n3" class="deg">3</button><button id="n5" class="deg">5</button></nav>
+    <button id="info" aria-label="Definitions, theorems, what is proved">i</button>
+  </header>
+  <div id="eq">
+    <p id="poly"></p>
+    <div id="roots"></div>
+    <p id="rad"></p>
+  </div>
+  <section id="cp" tabindex="0" aria-label="The plane of c. The arrow keys move c."><p class="cap"><b class="c">c</b>-plane<span id="hint"></span></p><div id="spots"></div></section>
+  <section id="zp" aria-label="The plane of z with the roots of the polynomial"><p class="cap"><i>z</i>-plane: the roots</p></section>
+  <div id="panel">
+    <p id="head"></p>
+    <p id="say" aria-live="polite"></p>
+    <div id="row"><p id="why"></p><button id="comm"></button></div>
+    <p id="ask">Which permutations of the roots can occur?</p>
+    <p id="group"></p>
+  </div>
+</main>
+<dialog id="about"><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div id="text" tabindex="-1"></div></dialog>
+<script type="module" src="main.js"></script>
+</html>
