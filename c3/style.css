@@ -1,0 +1,78 @@
+:root{color-scheme:light;--green:#134e39;--cream:#fff8e8;--red:#b23a08;color:var(--green);font-family:Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;overflow:hidden;background:#fff4d9;overscroll-behavior:none}
+body:before,body:after{position:fixed;inset:0;content:"";pointer-events:none}
+body:before{background:linear-gradient(118deg,#ffde9022 2%,#fff9e8 40%,#fff4d9 71%,#ecd6a7)}
+body:after{background:url('thread.svg') repeat}
+[hidden]{display:none!important}
+main{position:relative;z-index:1;height:100vh;height:100dvh;padding:max(env(safe-area-inset-top),8px) 12px max(env(safe-area-inset-bottom),10px);display:grid;grid-template-rows:auto auto minmax(150px,1fr) auto;grid-template-columns:100%;margin:auto;max-width:560px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 6px}
+h1,h2{font-weight:400;font-size:33px;letter-spacing:-.035em;font-style:italic;margin:0;line-height:1.1}
+button{border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;min-width:46px;min-height:46px;cursor:pointer;font:inherit;touch-action:manipulation}
+button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+button:disabled{opacity:.25}
+button:focus-visible,#rail:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:12px}
+#why span{border:1.6px solid currentColor;display:grid;place-content:center;border-radius:50%;width:29px;height:29px;font:italic bold 19px Georgia,serif}
+.lead{margin:0;padding:0 6px;font-size:17px;line-height:1.25}
+.lead{text-wrap:balance;min-height:45px}
+#stage{position:relative;min-height:0;min-width:0;touch-action:none;cursor:ew-resize}
+#picture{position:absolute;inset:0 -12px;width:calc(100% + 24px);height:100%}
+.knob{position:absolute;bottom:20px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-content:center;font-size:25px;line-height:1;box-shadow:0 3px 0 #76250466,0 6px 10px #512c062e}
+.knob i{margin-top:-4px}
+.knob:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.knob span{position:absolute;top:47px;left:50%;transform:translateX(-50%);color:var(--red);font-size:17px;white-space:nowrap}
+#panel{display:flex;flex-direction:column;gap:8px;align-items:center}
+#panel>div{width:100%}
+#functions,#how{display:flex;align-items:center;justify-content:space-between}
+#functions span{white-space:nowrap}
+#functions math{font-size:20px}
+#functions button{padding:0 7px;border-radius:14px;min-width:46px;min-height:44px}
+#functions [aria-pressed="true"],#rules [aria-pressed="true"]{background:var(--green);color:var(--cream)}
+#how>button{background:#fff8e897;border-radius:50%;box-shadow:inset 0 0 0 1px #16462d48;flex:none}
+#count{width:86px;text-align:center}
+#count math{font-size:21px}
+#rules{display:flex;border-radius:22px;box-shadow:inset 0 0 0 1px #16462d48}
+#rules button{font-size:17px;padding:0 7px;border-radius:22px;min-height:44px}
+.g0 .is1,.g0 .is2,.g0 .is3,.g0 .is4,.g1 .is0,.g1 .is2,.g1 .is3,.g1 .is4,.g2 .is0,.g2 .is1,.g2 .is3,.g2 .is4,.g3 .is0,.g3 .is1,.g3 .is2,.g3 .is4,.g4 .is0,.g4 .is1,.g4 .is2,.g4 .is3,.r0 .mean,.r1 .mean,.r2 .sum,.r0 .middle,.r0 .trapezoid,.r1 .left,.r1 .trapezoid,.r2 .left,.r2 .middle,.g0 .equal,.g1 .near,.g2 .near,.g3 .near,.g4 .near,main:not(.r2) .lead .trapezoid,.r2 .lead .both,main:not(.exact1) .equal1,.exact1 .near1,main:not(.exact2) .equal2,.exact2 .near2,main:not(.small-error) .power,main:not(.zero) .equal0,.zero .near0,main:not(.undefined) .none,.undefined .some{display:none!important}
+math{font-size:1.08em}
+mtd{padding:0;vertical-align:baseline;math-style:normal}
+mtable{margin:auto}
+.errors mtr:nth-child(2) mtd,.bounds mtr:nth-child(2) mtd{padding-top:3px}
+.main mtr:nth-child(2) mtd{padding-top:3px;padding-bottom:9px}
+/* one height for all functions and rules: nothing below the graph moves */
+#functions{height:44px}#how{height:46px}
+#sums{height:218px;display:flex;flex-direction:column;justify-content:center}
+mtext{font-family:Georgia,"Times New Roman",serif;font-size:15px}
+#panel math[display="block"]{font-size:22px;margin:0}
+.main mtd:nth-child(even){padding-left:4px;padding-right:4px}
+.main .is4{font-size:.86em}
+.r2 #panel .main,.g4 #panel .main{font-size:20px}
+.small>span{margin-right:9px}
+#S,#Sn{color:var(--red)}
+.small{margin:5px 0 0;font-size:17px;text-align:center;white-space:nowrap}
+.small math{font-size:18.5px}
+.rest{border-top:1px solid #134e3933;padding-top:6px}
+#panel .errors{font-size:20px}
+.errors mtd:first-child{padding-right:12px}
+.bounds mtd{min-width:34px}
+#panel mn[id]{transition:opacity .1s}
+/* numbers of an older position fade while the engine is busy for longer than a moment */
+[aria-busy="true"] #panel mn[id]{opacity:.25;transition:opacity .2s .25s}
+dialog{max-width:520px;width:94%;max-height:90%;border:0;border-radius:24px;padding:0 22px 18px;background:var(--cream);color:var(--green);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#10261387}
+dialog h3{font-weight:400;font-size:23px;font-style:italic;margin:1.1em 0 .5em}
+dialog p{font-size:17px;line-height:1.45;margin:.75em 0}
+dialog math[display="block"]{font-size:19px;margin:.8em 0;overflow-x:auto;overflow-y:hidden}
+#bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--cream);margin:0 -22px;padding:12px 14px 6px 22px}
+/* a low window scrolls, so that the graph keeps its height */
+@media(max-height:760px) and (orientation:portrait){body{overflow:hidden auto}body:before,body:after{position:fixed}main{height:auto;grid-template-rows:auto auto 250px auto}#stage{touch-action:pan-y}.knob{touch-action:none}#sums{height:203px}#panel{gap:4px}h1{font-size:28px}.lead{font-size:16px}#panel math[display="block"]{font-size:20px}.rest{padding-top:3px}}
+@media(max-width:380px){#sums{height:194px}.lead{min-height:60px;font-size:16px;line-height:20px}#panel .errors{font-size:17px}.errors mtd:first-child{padding-right:6px}#panel math[display="block"]{font-size:19px}#functions math{font-size:18px}#functions button{padding:0 5px}#rules button{font-size:16px;padding:0 6px}#count{width:68px}#count math{font-size:18px}.r2 #panel .main,.g4 #panel .main{font-size:18px}.small math{font-size:17px}}
+@media(orientation:landscape) and (min-aspect-ratio:6/5){
+main{max-width:1240px;grid-template-columns:1fr minmax(360px,420px);grid-template-rows:auto auto 1fr;column-gap:34px}
+#stage{grid-area:1/1/4/2}header{grid-area:1/2}.lead{grid-area:2/2}
+#panel{grid-area:3/2;justify-content:center;gap:clamp(6px,2.4vh,22px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+#panel{justify-content:flex-start;overflow-y:auto;padding:0 6px 10px}#panel>*{flex-shrink:0}.lead{font-size:15px}h1{font-size:26px}
+}
+@media(max-width:340px){#rules button{font-size:15px;padding:0 4px}#functions math{font-size:16px}#functions button{min-width:36px;padding:0 3px}#count{width:54px}#count math{font-size:17px}#how>button{min-width:40px}.lead{font-size:15px}#panel .errors{font-size:15px}.main mtd,.small{letter-spacing:-.02em}.r2 #panel .main,.g4 #panel .main{font-size:16px}.small math{font-size:15px}}
