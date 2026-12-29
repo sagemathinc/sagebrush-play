@@ -9,13 +9,14 @@
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="house.css">
 <body>
-<section id="stage" tabindex="0" role="application" aria-label="A house to walk in. W A S D walk, the arrow keys walk and turn, G flies, X makes the walls glass, Escape goes back.">
+<section id="stage" tabindex="0" role="application" aria-label="A house to walk in. W A S D walk, the arrow keys walk and turn, G flies, X makes the walls glass, N and P go to the next and the previous prime, Escape goes back.">
  <canvas id="picture" aria-hidden="true"></canvas>
  <p id="nothing" hidden>No picture: this browser has no WebGL 2.</p>
  <div id="stick" hidden><i></i></div>
 </section>
 <header><button id="title" aria-label="The curve"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div id="right"><button id="info" aria-label="Conventions"><i>i</i></button><button id="vr" hidden aria-label="In a headset" aria-pressed="false">VR</button><canvas id="plan" aria-label="The plan of the house, north up"></canvas></div></header>
-<div id="say" aria-live="polite"><p id="t1"></p><p id="t2"></p></div>
+<div id="pace"><button id="less" aria-label="Previous">‹</button><span id="which"></span><button id="more" aria-label="Next">›</button></div>
+<div id="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p><p id="t4"></p></div>
 <button id="mode" aria-label="Walk, glass, fly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/></svg></button>
 <div id="hint" aria-hidden="true"></div>
 <dialog id="choice"><button id="leave" aria-label="Close">×</button><div id="six"></div></dialog>

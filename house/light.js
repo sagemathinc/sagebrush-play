@@ -65,7 +65,7 @@ precision highp float; in vec2 uv; in vec3 col; out vec4 o; uniform sampler2D le
 const BOARD = [HEAD + `
 layout(location=0) in vec3 A; layout(location=1) in vec2 u; out vec2 uv; void main() { uv = u; gl_Position = cam * vec4(put(A), 1.); }`,
 `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D letters; void main() { vec4 t = texture(letters, uv); o = vec4(vec3(.96, .95, 1.) * t.r + vec3(.6, .65, 1.) * t.b * .25, t.g * .9); }`];
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D letters; uniform float dim; void main() { vec4 t = texture(letters, uv); o = dim * vec4(vec3(.96, .95, 1.) * t.r + vec3(.6, .65, 1.) * t.b * .16, max(t.g * .9, min(1., t.b * 1.6) * .8)); }`];
 const SKY = [`#version 300 es
 out vec2 s; void main() { s = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(s, 0., 1.); }`,
 `#version 300 es

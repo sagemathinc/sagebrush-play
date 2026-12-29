@@ -91,7 +91,8 @@ const TAU = 2 * Math.PI, LAN = [676.5203681218851, -1259.1392167224028, 771.3234
 export const cmul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c], cdiv = ([a, b], [c, d]) => { const n = c * c + d * d; return [(a * c + b * d) / n, (b * c - a * d) / n]; }, cexp = ([a, b]) => { const e = Math.exp(a); return [e * Math.cos(b), e * Math.sin(b)]; };
 const clog = ([a, b]) => [Math.log(Math.hypot(a, b)), Math.atan2(b, a)];
 const gamma = ([a, b]) => { const z = [a - 1, b]; let x = [0.99999999999980993, 0]; LAN.forEach((c, i) => { const d = cdiv([c, 0], [z[0] + i + 1, z[1]]); x = [x[0] + d[0], x[1] + d[1]]; }); const t = [z[0] + 7.5, z[1]], e = cmul([z[0] + 0.5, z[1]], clog(t)); return cmul(cmul([Math.sqrt(TAU), 0], cexp([e[0] - t[0], e[1] - t[1]])), x); };
-export function lfunction(E) {
+const made = new WeakMap(); export function lfunction(E) { if (!made.has(E)) made.set(E, series(E)); return made.get(E); }
+function series(E) {
  const N = E.N.reduce((n, [p, e]) => n * p ** e, 1); if (N > 5e7) return null; const q = TAU / Math.sqrt(N), D = N < 4e6 ? 42 : 26, M = Math.ceil(D / q), primes = sieve(Math.max(M, 100)), bad = new Map(E.bad.map(([p, , , a]) => [p, a])), ap = new Map(primes.map((p) => [p, bad.has(p) ? bad.get(p) : trace(E, p)])), an = new Float64Array(M + 1).fill(1);
  for (const [p, a] of ap) for (let k = 1, pk = p, x = 1, y = a; pk <= M; k++, pk *= p) { for (let n = pk; n <= M; n += pk) if ((n / pk) % p) an[n] *= y; [x, y] = [y, a * y - (bad.has(p) ? 0 : p) * x]; }
  const h = 0.1, nodes = []; for (let k = 0; ; k++) { const y = Math.exp(k * h); if (q * y > D) break; let s = 0; for (let n = 1; n <= M && q * n * y < D; n++) s += an[n] * Math.exp(-q * n * y); nodes.push([k * h, s]); }

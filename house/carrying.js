@@ -1,5 +1,5 @@
 // Carrying a point of E(Q): taken from its place in the garden it floats before one, and in each room it is what the room makes of it.
-import * as M from "./math.js"; import { fibre, image } from "./carry.js"; import { COLOUR } from "./rooms.js";
+import * as M from "./math.js"; import { fibre, image, turns } from "./carry.js"; import { COLOUR } from "./rooms.js";
 const TAU = 2 * Math.PI, { min, max, hypot, exp, abs, round, sqrt, ceil } = Math, GOLD = COLOUR.Q, dimmed = (c, a) => [c[0], c[1], c[2], a], pale = GOLD.map((x) => x + (1 - x) * 0.45), half = (x) => x - round(x);
 const text = ([n, d]) => (d === 1n ? `${n}` : `${n < 0n ? "-" : ""}\\frac{${n < 0n ? -n : n}}{${d}}`), pair = (P) => (P ? `(${P.map(text).join(",")})` : "O"), long = (P) => (P ? String(P.flat().join("")).length : 1);
 export const same = (P, Q) => (!P || !Q ? P === Q : String(P) === String(Q));
@@ -15,11 +15,11 @@ export function become(E, o, P) {
   const q = F.reduce(P), im = image(E, F); return { lights, running: lines, order: k, at: [i, j], image: im, words: [`P\\to ${q ? `(${q.join(",")})` : "O"},\\quad\\text{ord}=${k}`, `[E(\\mathbb{F}_{${F.p}}):\\text{im}\\,E(\\mathbb{Q})]=${im.index}`] };
  }
  if (o.kind === "special-fibre") {
-  const b = E.bad.find((x) => x[0] === o.p), f = fibre(E, b), s = made.fibre; if (!f || !s.on) return null; const c = f.at(P).comp, lights = [], running = [], N = f.N; let k = 1; while (k < 13 && f.at(nP(k)).comp !== 0) k++; const back = f.at(nP(k)).j, spot = (comp, j) => s.on(-TAU / 4 + (comp / f.n) * TAU, (TAU * j) / N, 0.012);
-  for (let n = 1; n < k; n++) { const comp = M.mod(n * c, f.n); running.push({ pts: Array.from({ length: 64 }, (_, q) => spot(comp, (q * N) / 64)), closed: true, col: n === 1 ? pale : GOLD, halo: n === 1 ? 0.16 : 0.09, core: n === 1 ? 0.014 : 0.008 }); } // off the component of O only the component is said
+  const b = E.bad.find((x) => x[0] === o.p), f = fibre(E, b), s = made.fibre; if (!f) return null; const c = f.at(P).comp, lights = [], running = [], N = f.N, k = turns(f.L, P), back = f.at(nP(k)).j, spot = (comp, j) => s.place(comp, (TAU * j) / N, 0.012), g = f.L.group;
+  for (let n = 1; n < k; n++) { const comp = f.n ? M.mod(n * c, f.n) : f.at(nP(n)).comp; running.push({ pts: Array.from({ length: 64 }, (_, q) => spot(comp, (q * N) / 64)), closed: true, col: n === 1 ? pale : GOLD, halo: n === 1 ? 0.16 : 0.09, core: n === 1 ? 0.014 : 0.008 }); } // off the component of O only the component is said
   let m = 1; while ((m * back) % N) m++; const size = max(0.05, min(0.15, 0.9 / sqrt(N))), step = half(back / N) * N; if (m > 1) running.push({ pts: Array.from({ length: 96 }, (_, q) => spot(0, (q * N) / 96)), closed: true, col: dimmed(GOLD, 0.6), halo: 0.06, core: 0.006 });
   for (let n = 0; n < min(m, 300); n++) lights.push({ at: spot(0, n * step), col: k === 1 && n === 1 ? pale : GOLD, size: k === 1 && (n === 1 || m === 1) ? 2.1 * size : n ? size : 1.5 * size });
-  return { lights, running, comp: c, first: k, back, words: [k === 1 ? `P\\in E_0(\\mathbb{Q}_{${o.p}}),\\quad\\text{ord}(P\\text{ mod }${o.p})=${m}` : `\\text{min}\\{n\\ge 1:nP\\in E_0(\\mathbb{Q}_{${o.p}})\\}=${k}`, `c_{${o.p}}=${b[2]}`] };
+  const e = f.L.element(P); return { lights, running, comp: c, element: e, first: k, back, words: [k === 1 ? `P\\in E_0(\\mathbb{Q}_{${o.p}}),\\quad\\text{ord}(P\\text{ mod }${o.p})=${m}` : `\\text{min}\\{n\\ge 1:nP\\in E_0(\\mathbb{Q}_{${o.p}})\\}=${k}`, g.length ? `P\\to ${e.length > 1 ? `(${e.join(",")})` : e[0]}\\in ${g.map((n) => `\\mathbb{Z}/${n}`).join("\\times ")}\\cong E(\\mathbb{Q}_{${o.p}})/E_0` : `c_{${o.p}}=1`] };
  }
  if (o.kind === "real-curve" || o.kind === "complex-torus") {
   const A = M.analytic(E), [u, v] = A.log(M.real(P)), lights = [], running = [], finite = E.torsion.some(([x, y]) => same(M.point([x, y]), P)), dv = v / 2, du = half(u); let k = 1; if (finite || !P) while (nP(k)) k++; else k = o.kind === "real-curve" ? 25 : 13;
@@ -31,7 +31,7 @@ export function become(E, o, P) {
 }
 
 export function carrying({ G, S, curve }) { // S: what show() gives; curve(): the curve of the house
- let P, held = false, h = 0, home = null, off = [0, 0, 0], going = false, was = 0, mark = null, at = [0, 0, 0]; const seen = new Map(), gold = G.points([{ at: [0, 0, 0], col: pale, size: 0.055 }, { at: [0, 0, 0], col: GOLD, size: 0.11 }]);
+ let P, own_ = null, held = false, h = 0, home = null, off = [0, 0, 0], going = false, was = 0, mark = null, at = [0, 0, 0]; const seen = new Map(), gold = G.points([{ at: [0, 0, 0], col: pale, size: 0.055 }, { at: [0, 0, 0], col: GOLD, size: 0.11 }]);
  const forget = () => { for (const v of seen.values()) v.items.forEach((x) => x.free()); seen.clear(); all?.forEach((x) => x.free()); all = null; mark?.free(); mark = null; };
  const what = (r) => { // the room's thing with P in it, made when first seen
   const o = S.house.objects.find((q) => q.room === r.id && ["curve-mod-p", "special-fibre", "real-curve", "complex-torus"].includes(q.kind)); if (!o) return null; if (seen.has(r.id)) return seen.get(r.id);
@@ -39,7 +39,7 @@ export function carrying({ G, S, curve }) { // S: what show() gives; curve(): th
  let all = null; const whole = () => { if (all) return all; const lines = [], lights = []; for (const r of S.house.rooms) { const v = what(r); if (!v?.running) continue; for (const x of v.running) lines.push({ ...x, pts: x.pts.map(v.put), halo: v.g * x.halo, core: v.g * x.core }); for (const x of v.lights) lights.push({ ...x, at: v.put(x.at), size: v.g * x.size }); } all = []; if (lines.length) { const l = G.lines(lines); l.run = calm.matches ? 0 : 0.12; all.push(l); } if (lights.length) all.push(G.points(lights)); return all; }; // P in all rooms, in two pieces
  const light = (s, o) => { const p = o.put(s.at); if (!s.h && curve().r < 3) p[2] += 0.35; return p; }; // (where its light is)
  const spots = () => S.house.objects.find((q) => q.kind === "mordell-weil"), calm = matchMedia("(prefers-reduced-motion: reduce)");
- function take(s, o) { forget(); P = s.P; h = s.h; held = true; going = false; home = light(s, o); const foot = [home[0], home[1], S.house.room.get(o.room).z0 + 0.02]; mark = G.lines([{ pts: Array.from({ length: 48 }, (_, i) => [foot[0] + 0.55 * Math.cos((TAU * i) / 48), foot[1] + 0.55 * Math.sin((TAU * i) / 48), foot[2]]), closed: true, col: GOLD, halo: 0.10, core: 0.012 }]); off = null; S.again(); }
+ function take(s, o) { forget(); P = s.P; h = s.h; own_ = curve().r > 3 ? s.n : null; held = true; going = false; home = light(s, o); const foot = [home[0], home[1], S.house.room.get(o.room).z0 + 0.02]; mark = G.lines([{ pts: Array.from({ length: 48 }, (_, i) => [foot[0] + 0.55 * Math.cos((TAU * i) / 48), foot[1] + 0.55 * Math.sin((TAU * i) / 48), foot[2]]), closed: true, col: GOLD, halo: 0.10, core: 0.012 }]); off = null; S.again(); }
  function drop(at_once = false) { if (!held) return; held = false; forget(); going = !at_once; if (going) off = at.map((x, i) => x - home[i]); S.again(); }
  // the thing nearest to a ray: the point one carries, or a tree of the garden
  function touch({ eye, dir }, far = Infinity, reach = 0.035) {
@@ -60,6 +60,6 @@ export function carrying({ G, S, curve }) { // S: what show() gives; curve(): th
   for (const item of whole()) out.push({ item, dim: 1 }); const v = own && what(own); if (v) for (const item of v.items) out.push({ item, dim: 1, room: own.id, only: true }); // (only: for the floor's mirror)
   return out;
  }
- const words = (id) => { if (!held) return null; if (id === "Q") return [long(P) < 40 ? `P=${pair(P)}` : "", h ? `ĥ(P)\\approx ${h.toFixed(6)}` : "ĥ(P)=0"].filter(Boolean); const r = S.house.room.get(id), v = r && what(r); return v?.words ?? null; };
+ const words = (id) => { if (!held) return null; const many = own_ && P ? own_.reduce((t, n, i) => t + (n ? `${n < 0 ? "-" : t ? "+" : ""}${Math.abs(n) === 1 ? "" : Math.abs(n)}P_${i + 1}` : ""), "") : ""; if (id === "Q") return [long(P) < 40 ? `P=${many ? `${many}=` : ""}${pair(P)}` : many ? `P=${many}` : "", h ? `ĥ(P)\\approx ${h.toFixed(6)}` : "ĥ(P)=0"].filter(Boolean); const r = S.house.room.get(id), v = r && what(r); return v?.words ?? null; };
  return { touch, take: (i) => take(spots().made.spots[i], spots()), drop, more, words, get held() { return held; }, get point() { return P; }, get place() { return at; }, in: (id) => what(S.house.room.get(id)) };
 }

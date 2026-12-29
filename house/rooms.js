@@ -1,6 +1,6 @@
 // The curve over R, C and F_p as shapes, each in a cube from -1 to 1. z is up, x to the right, y away.
 import * as M from "./math.js";
-const { cos, sin, PI, sqrt, log, hypot, max, min, abs, floor, round } = Math, TAU = 2 * PI;
+const { cos, sin, PI, sqrt, log, hypot, max, min, abs, floor, round, ceil } = Math, TAU = 2 * PI;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t), dim = (c, a) => [c[0], c[1], c[2], a];
 export const COLOUR = Object.fromEntries(Object.entries({ hall: "#b9b4e8", R: "#58f0c8", C: "#6d9cff", Q: "#ffc65c", p: "#ff8f66", L: "#ff72c8", S: "#b08cff", white: "#f6f4ff" }).map(([k, v]) => [k, hex(v)]));
 const SCALES = [["#ffc65c", "#ff8a5e", "#ff5f8f", "#d568ff", "#ff8fd0", "#ffd0a0"], ["#58f0c8", "#3ec6ff", "#6d8cff", "#53e6ff"]].map((s) => s.map(hex)); // (the colour is the place in R/Z)
@@ -56,16 +56,17 @@ export function good(E, F, ap) {
  return { on, normal, spot, col, glass: [sheet(112, 48, (a, b) => [on(a, b), normal(a, b), dim(col, 0.8)])], places: Array.from({ length: m * n }, (_, k) => spot([floor(k / n), k % n])) };
 }
 // bad, type I_n: n spheres, each meeting the next; the tangents at the meeting points over F_p if split, else exchanged by Frobenius
-export function bad(b) {
- if (!/^I\d+$/.test(b[1])) return additive(b);
+export function bad(b, fine = 1) {
+ if (!/^I\d+$/.test(b[1])) return additive(b, fine);
  const [p, type, c, a] = b;
  const n = +type.slice(1), R = 0.60, r = min(0.30, 1.5 * R / n + 0.06), wall = (f) => r * abs(sin(n * (f + PI / 2) / 2 + PI / 2)), split = a === 1, rational = (k) => split || k === 0 || 2 * k === n, col = COLOUR.p, off = [0.42, 0.40, 0.62];
  const on = (f, t, d = 0) => { const q = R + (wall(f) + d) * cos(t); return [q * cos(f), q * sin(f), (wall(f) + d) * sin(t)]; }, comp = (f) => M.mod(round(((f + PI / 2) / TAU) * n), n), glass = [], lines = [];
- for (let k = 0; k < n; k++) glass.push(sheet(n > 4 ? 40 : 96, 40, (u, v) => { const f = -PI / 2 + ((k - 0.5 + u) / n) * TAU, t = TAU * v, e = 1e-3, P = on(f, t), Q = on(min(f, -PI / 2 + ((k + 0.5) / n) * TAU - e) + e / 2, t), S = on(min(f, -PI / 2 + ((k + 0.5) / n) * TAU - e) - e / 2, t), T = add3(Q, S, -1), W = [-cos(f) * sin(t), -sin(f) * sin(t), cos(t)], N = [T[1] * W[2] - T[2] * W[1], T[2] * W[0] - T[0] * W[2], T[0] * W[1] - T[1] * W[0]], l = hypot(...N) || 1; return [P, scale(N, 1 / l), rational(k) ? dim(k ? mix(col, COLOUR.Q, 0.35) : col, 1.15) : dim(off, 0.5)]; }));
+ for (let k = 0; k < n; k++) glass.push(sheet(ceil(fine * (n > 4 ? 40 : 96)), ceil(fine * 40), (u, v) => { const f = -PI / 2 + ((k - 0.5 + u) / n) * TAU, t = TAU * v, e = 1e-3, P = on(f, t), Q = on(min(f, -PI / 2 + ((k + 0.5) / n) * TAU - e) + e / 2, t), S = on(min(f, -PI / 2 + ((k + 0.5) / n) * TAU - e) - e / 2, t), T = add3(Q, S, -1), W = [-cos(f) * sin(t), -sin(f) * sin(t), cos(t)], N = [T[1] * W[2] - T[2] * W[1], T[2] * W[0] - T[0] * W[2], T[0] * W[1] - T[1] * W[0]], l = hypot(...N) || 1; return [P, scale(N, 1 / l), rational(k) ? dim(k ? mix(col, COLOUR.Q, 0.35) : col, 1.15) : dim(off, 0.5)]; }));
  const N = p - a, rings = []; // smooth points over F_p on each component that Frobenius keeps
  for (let k = 0; k < n; k++) if (rational(k)) rings.push(Array.from({ length: min(N, 200) }, (_, j) => { const f = -PI / 2 + (k / n) * TAU, t = TAU * j / min(N, 200); return { at: on(f, t, 0.004), n: [cos(t) * cos(f), cos(t) * sin(f), sin(t)] }; }));
  const nodes = n === 1 ? [on(PI / 2, 0)] : Array.from({ length: n }, (_, k) => on(-PI / 2 + ((k + 0.5) / n) * TAU, 0));
- return { n, N, split, many: N * rings.length > 60, glass, lines, rings, nodes, on, col, comp };
+ const place = (k, t, d = 0) => on(-PI / 2 + (k / n) * TAU, t, d), beside = Array.from({ length: n }, (_, k) => { const f = -PI / 2 + (k / n) * TAU; return [(R + 0.06) * cos(f), (R + 0.06) * sin(f), -r - 0.13]; }); // (where a component's name stands)
+ return { n, N, split, many: N * rings.length > 60, glass, lines, rings, nodes, on, col, comp, place, beside, times: null };
 }
 // additive: the components as spheres, each as large as its multiplicity; they meet where the spheres touch. II has a cusp, IV three tangents at one point.
 export const TREE = (type) => { // [x, z, multiplicity], and which meet; first the component of O, then the others of multiplicity 1
@@ -77,21 +78,21 @@ export const TREE = (type) => { // [x, z, multiplicity], and which meet; first t
  if (type === "III") return { at: [[-0.42, 0, 1], [0.42, 0, 1]], meet: [[0, 1]] };
  return { at: [[0, 0, 1]], meet: [] }; // II
 };
-function additive([p, type, c]) {
- const N = p, m = min(N, 200), glass = [], lines = [], rings = [], nodes = [], col = COLOUR.p, off = [0.42, 0.40, 0.62], bright = (k) => dim(k ? mix(col, COLOUR.Q, 0.35) : col, 1.15);
- const ball = (o, [sx, , sz], colour) => sheet(24, 32, (u, v) => { const t = PI * u, f = TAU * v, n = [sin(t) * cos(f), sin(t) * sin(f), cos(t)], k = [n[0] / sx, n[1] / sx, n[2] / sz], l = hypot(...k) || 1; return [[o[0] + sx * n[0], o[1] + sx * n[1], o[2] + sz * n[2]], scale(k, 1 / l), colour]; });
- const drop = (o, w, len, wide, power, colour) => { const s = [-w[1], w[0]], at = (u, t) => { const z = len * u, q = wide * u ** power * sqrt(max(0, 1 - u)) * 2.2; return [o[0] + w[0] * z + s[0] * q * cos(t), q * sin(t), o[2] + w[1] * z + s[1] * q * cos(t)]; }; return { at, glass: sheet(40, 28, (u, v) => { const t = TAU * v, e = 1e-3, a = max(e, min(1 - e, u)), P = at(u, t), T = add3(at(a + e / 2, t), at(a - e / 2, t), -1), W = add3(at(a, t + e), at(a, t - e), -1), n = [T[1] * W[2] - T[2] * W[1], T[2] * W[0] - T[0] * W[2], T[0] * W[1] - T[1] * W[0]], l = hypot(...n) || 1; return [P, scale(n, 1 / l), colour]; }) }; };
- const ring = (f) => rings.push(Array.from({ length: m }, (_, j) => { const [at, n] = f(TAU * j / m); return { at, n }; }));
+function additive([p, type, c], fine) {
+ const N = p, m = min(N, 200), glass = [], lines = [], rings = [], ways = [], beside = [], nodes = [], col = COLOUR.p, off = [0.42, 0.40, 0.62], bright = (k) => dim(k ? mix(col, COLOUR.Q, 0.35) : col, 1.15);
+ const ball = (o, [sx, , sz], colour) => sheet(ceil(24 * fine), ceil(32 * fine), (u, v) => { const t = PI * u, f = TAU * v, n = [sin(t) * cos(f), sin(t) * sin(f), cos(t)], k = [n[0] / sx, n[1] / sx, n[2] / sz], l = hypot(...k) || 1; return [[o[0] + sx * n[0], o[1] + sx * n[1], o[2] + sz * n[2]], scale(k, 1 / l), colour]; });
+ const drop = (o, w, len, wide, power, colour) => { const s = [-w[1], w[0]], at = (u, t) => { const z = len * u, q = wide * u ** power * sqrt(max(0, 1 - u)) * 2.2; return [o[0] + w[0] * z + s[0] * q * cos(t), q * sin(t), o[2] + w[1] * z + s[1] * q * cos(t)]; }; return { at, glass: sheet(ceil(40 * fine), ceil(28 * fine), (u, v) => { const t = TAU * v, e = 1e-3, a = max(e, min(1 - e, u)), P = at(u, t), T = add3(at(a + e / 2, t), at(a - e / 2, t), -1), W = add3(at(a, t + e), at(a, t - e), -1), n = [T[1] * W[2] - T[2] * W[1], T[2] * W[0] - T[0] * W[2], T[0] * W[1] - T[1] * W[0]], l = hypot(...n) || 1; return [P, scale(n, 1 / l), colour]; }) }; };
+ const ring = (f, k) => { ways[k] = f; rings.push(Array.from({ length: m }, (_, j) => { const [at, n] = f(TAU * j / m); return { at, n }; })); };
  if (type === "II" || type === "IV") {
   const count = type === "II" ? 1 : 3, o = [0, 0, type === "II" ? -0.62 : 0];
-  for (let k = 0; k < count; k++) { const f = PI / 2 - TAU * k / 3, w = [cos(f), sin(f)], len = count === 1 ? 1.25 : 0.78, d = drop(o, w, len, count === 1 ? 0.42 : 0.26, count === 1 ? 1.5 : 1, k === 0 || c === count ? bright(k) : dim(off, 0.5)); glass.push(d.glass); if (k === 0 || c === count) ring((t) => { const P = d.at(0.62, t), C = d.at(0.62, 0), D = d.at(0.62, PI), M_ = scale(add3(C, D), 0.5), n = add3(P, M_, -1), l = hypot(...n) || 1; return [P, scale(n, 1 / l)]; }); }
+  for (let k = 0; k < count; k++) { const f = PI / 2 - TAU * k / 3, w = [cos(f), sin(f)], len = count === 1 ? 1.25 : 0.78, d = drop(o, w, len, count === 1 ? 0.42 : 0.26, count === 1 ? 1.5 : 1, k === 0 || c === count ? bright(k) : dim(off, 0.5)); glass.push(d.glass); if (k === 0 || c === count) ring((t) => { const P = d.at(0.62, t), C = d.at(0.62, 0), D = d.at(0.62, PI), M_ = scale(add3(C, D), 0.5), n = add3(P, M_, -1), l = hypot(...n) || 1; return [P, scale(n, 1 / l)]; }, k); beside.push(k ? [o[0] + w[0] * (len + 0.09), 0, o[2] + w[1] * (len + 0.09)] : [o[0] + 0.2, 0, o[2] + 0.72 * len]); }
   nodes.push(o);
  } else {
   const { at, meet, line } = TREE(type), q = type === "III" ? 0.42 : /\d/.test(type) && line > 4 ? min(0.13, 0.42 / line) : 0.10, k = type === "III" ? 1 : 0.76, place = at.map(([x, z]) => [x * k, 0, z * k]), size = at.map(([, , mult]) => (type === "III" ? 0.42 : line > 4 ? q : 0.062 + 0.021 * mult));
-  at.forEach(([, , mult], i) => { const kept = mult === 1 && (i === 0 || c >= 4 || (c === 3 && i < 3) || (c === 2 && i === 1)); glass.push(ball(place[i], [size[i], size[i], size[i]], kept ? bright(i) : mult === 1 ? dim(off, 0.5) : dim(mix(off, COLOUR.C, 0.35), 0.75))); if (kept) ring((t) => { const n = type === "III" ? [0, cos(t), sin(t)] : [cos(t), sin(t), 0]; return [add3(place[i], n, size[i] * 1.01), n]; }); });
+  at.forEach(([, , mult], i) => { const kept = mult === 1 && (i === 0 || c >= 4 || (c === 3 && i < 3) || (c === 2 && i === 1)); glass.push(ball(place[i], [size[i], size[i], size[i]], kept ? bright(i) : mult === 1 ? dim(off, 0.5) : dim(mix(off, COLOUR.C, 0.35), 0.75))); if (kept) ring((t) => { const n = type === "III" ? [0, cos(t), sin(t)] : [cos(t), sin(t), 0]; return [add3(place[i], n, size[i] * 1.01), n]; }, i); const [x, , z] = place[i], l = hypot(x, z) || 1, q_ = size[i] + 0.11; beside.push(mult > 1 ? place[i] : type === "III" ? [x, 0, z + size[i] + 0.12] : abs(x) < 1e-9 && z > 0 ? [q_, 0, z] : [x + (x / l) * q_, 0, z + (z / l) * q_]); });
   for (const [a, b] of meet) { const v = add3(place[b], place[a], -1), l = hypot(...v), A = add3(place[a], v, size[a] / l), B = add3(place[b], v, -size[b] / l); if (type === "III") nodes.push(A); else if (l > size[a] + size[b] + 1e-6) lines.push({ pts: [A, B], col: dim(COLOUR.white, 0.4), halo: 0.02, core: 0.003 }); else nodes.push(scale(add3(A, B), 0.5)); }
  }
- return { n: type === "II" ? 1 : type === "IV" ? 3 : TREE(type).at.length, N, split: false, many: N * rings.length > 60, glass, lines, rings, nodes, col };
+ return { n: type === "II" ? 1 : type === "IV" ? 3 : TREE(type).at.length, N, split: false, many: N * rings.length > 60, glass, lines, rings, nodes, col, place: (k, t, d = 0) => { const [P, n] = ways[k](t); return add3(P, n, d); }, beside, times: type === "II" || type === "IV" ? null : TREE(type).at.map((x) => x[2]), upright: true };
 }
 export function quartic(g) { // the loops of y^2 = g(x), g with leading coefficient < 0 (g[0] the constant)
  const f = (x) => (((g[4] * x + g[3]) * x + g[2]) * x + g[1]) * x + g[0], roots = []; const B = 1 + max(...g.slice(0, 4).map(abs)) / abs(g[4]), S = 200000, h = 2 * B / S; let u = f(-B);

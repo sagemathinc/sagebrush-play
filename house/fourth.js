@@ -1,0 +1,11 @@
+// Rank 4: E(Q) in the space of ĥ has four dimensions. One sees the slice n_4 = constant, thrown straight down along the fourth axis; the other slices stay as small lights. Who steps on the stone of n_4 has its slice.
+export function fourth({ G, S }) {
+ let n = 0, on = null, o = null, items = null, dims = []; const calm = matchMedia("(prefers-reduced-motion: reduce)"), free = () => { items?.forEach((x) => [x.net, x.lights, x.faint].forEach((i) => i.free())); items = null; o = null; };
+ const garden = () => S.house.objects.find((q) => q.made?.slices) ?? null, has = () => !!garden(), most = () => (garden().made.slices.length - 1) / 2;
+ function pick(m) { const g = garden(); if (!g || m === n || Math.abs(m) > most()) return; n = m; g.made.spots = g.made.slices[n + most()].spots; S.again(); }
+ function build() { o = garden(); const g = o.size ?? 1; items = o.made.slices.map((s) => ({ net: G.lines(s.lines.map((l) => ({ ...l, pts: l.pts.map(o.put), halo: g * l.halo, core: g * l.core }))), lights: G.points(s.points.map((q) => ({ ...q, at: o.put(q.at), size: g * q.size }))), faint: G.points(s.faint.map((q) => ({ ...q, at: o.put(q.at), size: g * q.size }))) })); dims = items.map((_, i) => (i === n + most() ? 1 : 0)); }
+ return { has, pick, step: (d) => pick(n + d), get n() { return n; }, get most() { return has() ? most() : 0; }, drop() { free(); n = 0; on = null; },
+  more(seen, dt) { if (!has()) return []; const me = S.hands.me.p; if (S.house.inside(me)?.id === "Q") { const s = S.house.objects.find((q) => q.kind === "slice" && Math.hypot(q.position[0] - me[0], q.position[1] - me[1]) < 0.5); if (s && s.n !== on) pick(s.n); on = s?.n ?? null; }
+   if (!seen.includes("Q")) return []; if (!items) build(); const out = [], k = calm.matches ? 1 : 1 - Math.exp(-dt / 0.18); items.forEach((x, i) => { const goal = i === n + most() ? 1 : 0; dims[i] += (goal - dims[i]) * k; if (Math.abs(goal - dims[i]) < 0.01) dims[i] = goal; if (dims[i] > 0) out.push({ item: x.net, dim: dims[i], room: "Q" }, { item: x.lights, dim: dims[i], room: "Q" }); if (dims[i] < 1) out.push({ item: x.faint, dim: 1 - dims[i], room: "Q" }); }); return out; },
+  words: (id) => (id === "Q" && has() ? `P=n_1P_1+n_2P_2+n_3P_3+n_4P_4,\\quad n_4=${n}` : null) };
+}
