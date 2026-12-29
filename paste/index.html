@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Pasting into a terminal on a phone</title>
+<style>
+  html, body { margin: 0; height: 100%; } body { display: flex; flex-direction: column; background: #fff; color: #111; font: 15px/1.35 system-ui, sans-serif; }
+  #top { flex: none; padding: 8px 12px; } p { margin: 0 0 6px; }
+  #word { font: 600 18px ui-monospace, Menlo, monospace; padding: 2px 8px; background: #eee; border-radius: 6px; -webkit-user-select: all; user-select: all; }
+  ol { margin: 0; padding: 0 0 0 22px; font-size: 14px; } li.done { color: #06713a; font-weight: 600; } li.bad { color: #b00020; font-weight: 600; }
+  iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-top: 1px solid #ccc; }
+</style>
+<div id="top">
+  <p>A test with no sign-in. Nothing is run or sent. Copy <span id="word">abc#123</span> first; don’t paste anything of your own here.</p>
+  <ol>
+    <li id="field">Tap <b>Paste</b>: a field and the keyboard come</li>
+    <li id="both">Field and prompt can both be seen</li>
+    <li id="pasted">Hold in the field, tap the phone’s Paste</li>
+    <li id="keys">Tap Enter, Esc, Tab and the four arrows</li>
+    <li id="zoom">The page stays its size</li>
+  </ol>
+</div>
+<iframe src="frame.html" title="The terminal"></iframe>
+<script src="paste.js"></script>
+</html>
