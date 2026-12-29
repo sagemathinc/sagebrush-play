@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>y² = x³ + ax + b over ℚ · rank, generators, heights</title>
+<link rel="modulepreload" href="curve.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="modulepreload" href="exact.js">
+<link rel="modulepreload" href="ranks.js">
+<link rel="modulepreload" href="../engine.js">
+<style>
+* {box-sizing:border-box}
+html {background:#070813;color:#f6f4ff;font:16px/1.35 'STIX Two Text','Times New Roman',Times,serif;font-variant-numeric:lining-nums;color-scheme:dark}
+body {margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.big,.f math {math-style:normal}
+canvas {position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.off {display:none !important}
+.hide {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+p {margin:0}
+math {font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math,serif}
+#stage {position:absolute;inset:0;display:grid;touch-action:none;cursor:default;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(4px,env(safe-area-inset-bottom)) env(safe-area-inset-left);
+ grid-template:"head head" 58px "curve curve" 1fr "model model" 76px "digits digits" 206px "ring plane" 226px / 42% 58%}
+section {position:relative;min-width:0;min-height:0}
+section p,#facts,#points,#now {pointer-events:none}
+#curve {grid-area:curve}
+header {grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 0 16px}
+h1 {font-weight:400;font-size:27px;line-height:1;margin:0;white-space:nowrap}
+.do,#ea,#eb {color:#ffd98f}
+#curve {grid-area:curve}
+#facts {position:absolute;left:16px;top:0;font-size:22px;line-height:1.3;color:#fff}
+#facts #rank {font-size:16px;color:#c9cce2}
+#points p {white-space:nowrap}
+#points {position:absolute;left:16px;right:0;bottom:2px;font-size:16px;line-height:1.35;text-shadow:0 0 6px #070813,0 0 3px #070813}
+#points .key {font-size:15px;color:#c9cce2}
+.do,.gold {color:#ffd98f}
+.fin {color:#c9a7ff}
+.singular .smooth {display:none !important}
+.val {color:#fff}
+button {color:inherit;font:inherit;border:1px solid #fff3e540;background:#161a33cc;border-radius:50%;padding:0;cursor:pointer;display:grid;place-content:center}
+button:focus-visible {outline:2px solid #ffedbb;outline-offset:2px}
+#info {width:42px;height:42px;font:italic 23px/1 'Times New Roman',Times,serif;flex:none}
+#model {grid-area:model;padding:3px 0 0 16px;font-size:15.5px;line-height:23px;white-space:nowrap;color:#c9cce2;overflow:hidden}
+#model p,#model math {transform-origin:0 50%}
+#digits {grid-area:digits;cursor:ns-resize}
+#now {position:absolute;left:16px;top:0;font-size:16px;line-height:25px;color:#c9cce2;white-space:nowrap}
+#now math {color:#fff}
+#play {position:absolute;right:10px;top:54px;width:42px;height:42px;z-index:1}
+#ring {grid-area:ring}
+#plane {grid-area:plane}
+#ab {position:absolute;left:4px;right:46px;top:24px;bottom:24px;cursor:crosshair}
+#ring p,#plane p {position:absolute;font-size:15.5px;white-space:nowrap;color:#c9cce2}
+#ring p {left:14px}
+#zcap {bottom:1px}
+#legend {bottom:1px;left:12px}
+.r0 {background:#59629a}.r1 {background:#2fc4c9}.r2 {background:#ffc65c}.r3 {background:#ff5f8f}.rs {border:1.5px solid #ff9b6b}
+.small {font-size:15px}
+#legend i {display:inline-block;width:10px;height:10px;border-radius:5px;margin:0 3px 0 7px}
+#denominator {position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;gap:5px;justify-items:center;text-align:center;font-size:15px;white-space:nowrap}
+#denominator button {width:40px;height:40px;font-size:22px}
+.knob {position:absolute;z-index:1;left:-23px;top:-23px;width:46px;height:46px;border:0;background:none;cursor:grab;touch-action:none}
+.knob:active {cursor:grabbing}
+svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.5}
+dialog {background:#10132af7;color:inherit;margin:auto;border:1px solid #ffffff2a;border-radius:22px;padding:24px 22px 28px;width:min(620px,94vw);max-height:88dvh;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+dialog::backdrop {background:#040514b3}
+dialog h2 {font-size:25px;font-weight:400;margin:0 50px 8px 0}
+dialog h3 {font-size:18px;font-weight:600;margin:20px 0 4px;color:#ffd98f}
+dialog p {font-size:16.5px;line-height:1.5;margin:7px 0;color:#dfe0ee;overflow-wrap:anywhere}
+dialog .n {white-space:nowrap}
+dialog p.f {text-align:center;margin:10px 0;overflow-x:auto;overflow-y:hidden;font-size:18px;color:#fff}
+#close {position:absolute;top:16px;right:14px;width:42px;height:42px}
+@media (max-height:770px) {#stage {grid-template-rows:48px 1fr 74px 170px 196px}#info {width:38px;height:38px}}
+@media (max-width:380px) {#ring p,#plane p {font-size:13.5px}}
+@media (max-height:690px) {#points .key {display:none}#stage {grid-template-rows:44px 1fr 74px 140px 180px}}
+@media (min-aspect-ratio:1/1) {
+ #stage {grid-template:"head model model" 80px "curve digits digits" 1fr "curve ring plane" 42% / 1fr minmax(180px,22%) minmax(230px,26%)}
+ header {padding-right:24px}
+}
+@media (min-aspect-ratio:1/1) and (min-width:1000px) {h1 {font-size:36px}#facts {font-size:28px}#facts #rank,#points,#model,#now {font-size:18px}}
+#bad {white-space:normal !important}
+</style>
+</head>
+<body>
+<canvas id="base" aria-hidden="true"></canvas>
+<canvas id="live" aria-hidden="true"></canvas>
+<main id="stage">
+<header>
+<h1 id="title" aria-label="The curve"></h1>
+<button id="info" aria-label="Definitions, what is proved, exact values">i</button>
+</header>
+<button class="knob" id="kab" aria-label="a and b: move with the arrow keys"></button>
+<section id="curve" aria-label="The real curve and its rational points of small height">
+<div id="facts"><p id="group"></p><p id="rank"></p></div>
+<div id="points"><p id="bad"></p>
+<p class="key smooth" id="gens"></p>
+<p class="key smooth" id="key"></p>
+<p class="smooth" id="P"></p></div>
+</section>
+<section id="model" aria-label="Minimal model, conductor, discriminant, j-invariant"><p id="min"></p><p id="con"></p><p id="jay"></p></section>
+<section id="digits" aria-label="The digits of the multiples of P"><div class="smooth" id="now"><p id="line"></p><p id="xn"></p></div>
+<button class="smooth" id="play" aria-label="Walk through the multiples of P" aria-pressed="true"><svg viewBox="0 0 24 24"><path id="sign" d="M8 6v12M16 6v12"/></svg></button></section>
+<section id="ring" aria-label="The group of real points as one or two circles"><p id="rcap"></p><p class="smooth" id="zcap"></p></section>
+<section id="plane" aria-label="The plane of a and b, coloured by the rank"><p id="cap"></p><div id="ab"></div>
+<div id="denominator"><button id="up" aria-label="Finer grid">+</button><span id="dd"></span><button id="down" aria-label="Coarser grid">−</button></div>
+<p id="legend">rank<i class="r0"></i>0<i class="r1"></i>1<i class="r2"></i>2<i class="r3"></i>3<i class="rs"></i>Δ = 0</p></section>
+</main>
+<p id="say" class="hide" aria-live="polite"></p>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+<h2 id="about">Elliptic curves over ℚ</h2>
+<div id="sheet">
+<h3>This curve</h3>
+<p id="x1"></p>
+<p id="x2"></p>
+<p id="x3"></p>
+<p id="x4"></p>
+<p id="x5"></p>
+<h3>The curve and its rational points</h3>
+<p class="f"><math><mi>E</mi><mo>:</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="1em"></mspace><mi>a</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mi mathvariant="normal">ℚ</mi></math></p>
+<p class="f"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>16</mn><mo stretchy="false">(</mo><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>≠</mo><mn>0</mn></math></p>
+<p class="f"><math><mi>j</mi><mo>=</mo><mn>1728</mn><mfrac><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac></math></p>
+<p>With <math><mi>O</mi></math> the point at infinity, <math><mi>P</mi><mo>+</mo><mi>Q</mi><mo>+</mo><mi>R</mi><mo>=</mo><mi>O</mi></math> for the three points on a line. <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math> is finitely generated (Mordell):</p>
+<p class="f"><math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo><mo>≅</mo><msup><mi mathvariant="normal">ℤ</mi><mi>r</mi></msup><mo>⊕</mo><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><msub><mo stretchy="false">)</mo><mtext>tors</mtext></msub></math></p>
+<p><math><mi>r</mi></math> is the rank. The generators on the page are a basis of <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math> modulo torsion; they are unique only up to <math><msub><mi>GL</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi mathvariant="normal">ℤ</mi><mo stretchy="false">)</mo></math> and torsion.</p>
+<p>The dots are all <math><mi>P</mi><mo>∈</mo><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math> with <math><mi>x</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo lspace="0em" rspace="0em">/</mo><mi>q</mi></math> in lowest terms, <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>p</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>≤</mo><mn>1000</mn></math> and <span class="n"><math><mi>q</mi><mo>≤</mo><mn>1000</mn></math>.</span> Points outside the picture of the curve are on the circles only.</p>
+<h3>Multiples and height</h3>
+<p class="f"><math><mi>h</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mi>log</mi><mspace width="0.17em"></mspace><mi>max</mi><mspace width="0.17em"></mspace><mo stretchy="false">(</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>p</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo><mspace width="1em"></mspace><mtext>if</mtext><mspace width="0.17em"></mspace><mspace width="0.17em"></mspace><mspace width="0.17em"></mspace><mi>x</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo lspace="0em" rspace="0em">/</mo><mi>q</mi></math></p>
+<p class="f"><math><mover><mi>h</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mi>lim</mi><mspace width="0.17em"></mspace><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mi>P</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em">/</mo><msup><mi>n</mi><mn>2</mn></msup><mo>,</mo><mspace width="1em"></mspace><mi>h</mi><mo stretchy="false">(</mo><mi>O</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math></p>
+<p><math><mover><mi>h</mi><mo>^</mo></mover></math> is the canonical height in the normalization in which <math><mi>h</mi><mo>−</mo><mover><mi>h</mi><mo>^</mo></mover></math> is bounded on <span class="n"><math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math>;</span> many books take half of it. It is a quadratic form, and <math><mover><mi>h</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math> exactly for torsion points. So</p>
+<p class="f"><math><mi>h</mi><mo stretchy="false">(</mo><mi>n</mi><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mover><mi>h</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math></p>
+<p>Row <math><mi>n</mi></math> shows all digits of the numerator (left) and the denominator (right) of <span class="n"><math><mi>x</mi><mo stretchy="false">(</mo><mi>n</mi><mi>P</mi><mo stretchy="false">)</mo></math>,</span> in the colour of the place of <math><mi>n</mi><mi>P</mi></math> on the curve. The dashed parabola has <math><mover><mi>h</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><msup><mi>n</mi><mn>2</mn></msup><mo lspace="0em" rspace="0em">/</mo><mi>log</mi><mspace width="0.17em"></mspace><mn>10</mn></math> digits on each side. That both sides follow it, not only the longer one, is Siegel's theorem: <math><mi>log</mi><mspace width="0.17em"></mspace><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>p</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo lspace="0em" rspace="0em">/</mo><mi>log</mi><mspace width="0.17em"></mspace><mspace width="0.17em"></mspace><mi>q</mi><mo>→</mo><mn>1</mn></math> along the multiples of a point of infinite order.</p>
+<h3>The circles</h3>
+<p><math><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></math> is the integral of <math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>2</mn><mi>y</mi></mrow></mfrac></math> from <math><mi>O</mi></math> to <span class="n"><math><mi>P</mi></math>,</span> modulo the periods <math><msub><mi>ω</mi><mn>1</mn></msub></math> (the least positive real one) and <span class="n"><math><msub><mi>ω</mi><mn>2</mn></msub></math>;</span> for <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math>,</span> <math><msub><mi>ω</mi><mn>2</mn></msub></math> is purely imaginary, with least positive imaginary part. <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℝ</mi><mo stretchy="false">)</mo></math> is one circle <math><mi mathvariant="normal">ℝ</mi><mo lspace="0em" rspace="0em">/</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>1</mn></msub></math> if <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&lt;</mo><mn>0</mn></math>,</span> two circles if <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math>;</span> the inner one is the oval, where <span class="n"><math><mi>z</mi><mo>∈</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>ω</mi><mn>2</mn></msub><mo>+</mo><mi mathvariant="normal">ℝ</mi></math>.</span> <math><mi>O</mi></math> is at the top and <math><mi>z</mi></math> runs against the clock. <math><mi>n</mi><mi>P</mi></math> lies at <span class="n"><math><mi>n</mi><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></math>:</span> each step turns by the same angle, and changes the circle if <math><mi>P</mi></math> is on the oval.</p>
+<p>If <span class="n"><math><mi>r</mi><mo>&gt;</mo><mn>0</mn></math>,</span> the closure of <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math> in <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℝ</mi><mo stretchy="false">)</mo></math> contains the whole outer circle, and both if some rational point is on the oval.</p>
+<h3>The plane of a and b</h3>
+<p>Its dots are the <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></math> with <span class="n"><math><mi>d</mi><mi>a</mi><mo>,</mo><mi>d</mi><mi>b</mi><mo>∈</mo><mi mathvariant="normal">ℤ</mi></math>,</span> <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>4</mn><mo>≤</mo><mi>a</mi><mo>≤</mo><mn>3</mn></math>,</span> <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>4</mn><mo>≤</mo><mi>b</mi><mo>≤</mo><mn>4</mn></math>,</span> for the <math><mi>d</mi></math> chosen with + and −. The colour is the rank. On <math><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></math> the cubic is singular. Two pairs give isomorphic curves over <math><mi mathvariant="normal">ℚ</mi></math> exactly if <math><mo stretchy="false">(</mo><msup><mi>a</mi><mo>′</mo></msup><mo>,</mo><msup><mi>b</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msup><mi>u</mi><mn>4</mn></msup><mi>a</mi><mo>,</mo><msup><mi>u</mi><mn>6</mn></msup><mi>b</mi><mo stretchy="false">)</mo></math> with <span class="n"><math><mi>u</mi><mo>∈</mo><mi mathvariant="normal">ℚ</mi></math>,</span> <span class="n"><math><mi>u</mi><mo>≠</mo><mn>0</mn></math>.</span></p>
+<h3>What is proved, and how</h3>
+<p>The ranks and generators of all these curves were computed beforehand, by the same engine that runs in this page.</p>
+<p>Rank 0 or 1, “proved”: <span class="n"><math><mi>L</mi><mo stretchy="false">(</mo><mi>E</mi><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>≠</mo><mn>0</mn></math>,</span> or <math><mi>L</mi><mo stretchy="false">(</mo><mi>E</mi><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></math> by the sign and <span class="n"><math><msup><mi>L</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>E</mi><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>≠</mo><mn>0</mn></math>,</span> shown with error bounds; then the rank is the order of vanishing (Gross and Zagier, Kolyvagin, with modularity).</p>
+<p>Rank 2 or 3: that many independent points are known, which proves <span class="n"><math><mo>≥</mo></math>.</span> The upper bound comes from Selmer groups. With a rational point of order 2 this is descent by 2-isogeny; here its bound always equals the number of known points, so the rank is proved. Otherwise it is the 2-Selmer group, which needs the class group of the cubic field <span class="n"><math><mi mathvariant="normal">ℚ</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em">/</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></math>,</span> computed assuming the Riemann hypothesis for Dedekind zeta functions (GRH); the page then says so.</p>
+<p>For conductors below 1000 rank and status are those of Cremona's table.</p>
+<p>That the generators are a basis: they are independent, and no combination is divisible in <math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℚ</mi><mo stretchy="false">)</mo></math> modulo torsion by a prime up to a bound for the index. The bound comes from a search and a bound for <span class="n"><math><mi>h</mi><mo>−</mo><mover><mi>h</mi><mo>^</mo></mover></math>;</span> the heights used in it are floating point, with a margin, not enclosures.</p>
+<p>While you play the engine computes, exactly: the minimal model, <span class="n"><math><msub><mi mathvariant="normal">Δ</mi><mtext>min</mtext></msub></math>,</span> <span class="n"><math><mi>N</mi></math>,</span> <span class="n"><math><mi>j</mi></math>,</span> the torsion subgroup, all points up to the bound, and the multiples of <span class="n"><math><mi>P</mi></math>.</span> <math><mover><mi>h</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></math> is correctly rounded from an enclosure. Floating point: the pictures and <span class="n"><math><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></math>.</span></p>
+</div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
