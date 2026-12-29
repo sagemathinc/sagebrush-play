@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Four colours</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="look.css">
+<canvas id="night" aria-hidden="true"></canvas>
+<div id="wings" tabindex="0" role="application" aria-label="Map of 13 panes on a butterfly's wing. Arrow keys choose a pane, 1 to 4 paint it, 0 clears it."></div>
+<main>
+<header>
+<button class="tool" id="restart" aria-label="Start again"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 2 8M4 4v6h6"/></svg></button>
+<h1>Four colours</h1>
+<button class="tool" id="info" aria-label="Exact statement" aria-expanded="false"><i>i</i></button>
+<p id="goal">Paint all 13 panes so that neighbours differ.</p>
+<p id="hint">Tap a pane to paint it. Drag a jewel to <span class="more">change the map</span><span class="less">move it</span>.</p>
+</header>
+<div id="room"></div>
+<footer>
+<p id="counts"><b id="panes">13</b> panes, <b id="borders">–</b> borders, <b id="clashes">–</b> <span id="clash-word">clashes</span></p>
+<div id="ways" aria-live="polite"><b id="number">…</b><span id="meaning">the engine is starting</span></div>
+<p id="formula"><math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>4</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mn id="four">…</mn></math><math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>3</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mn id="three">…</mn></math></p>
+<p class="small"><math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mi>k</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math> = <span class="more">number of </span>ways to paint all panes with <math><mi>k</mi></math> colours<span class="more">, different across every border</span></p>
+<div id="bar">
+<div id="paints" role="group" aria-label="Paint"></div>
+<button class="tool" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+<button class="tool" id="graph" aria-label="Graph G" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 6L18 5L19 17L8 19L5 6L19 17"/><circle cx="5" cy="6" r="2.2"/><circle cx="18" cy="5" r="2.2"/><circle cx="19" cy="17" r="2.2"/><circle cx="8" cy="19" r="2.2"/></svg><span>Graph <math><mi>G</mi></math></span></button>
+</div>
+<p class="small">A pane: <span class="more">all points nearer to its jewel than to any other.</span><span class="less">the points nearest to its jewel.</span><span class="more"> The left wing is the mirror image of the right one.</span></p>
+<p class="small" id="theorem">Theorem: 4 colours suffice for every planar map (Appel and Haken 1976; checked in Coq by Gonthier 2005).</p>
+</footer>
+</main>
+<section id="detail" role="dialog" aria-label="Exact statement" hidden>
+<button class="tool" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<h2>The map</h2>
+<p>The wing <math><mi>W</mi></math> is a polygon. The jewels <math><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>p</mi><mn>13</mn></msub></math> are points of <math><mi>W</mi></math> with whole-number coordinates. The pane of <math><msub><mi>p</mi><mi>i</mi></msub></math> is</p>
+<p class="line"><math><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" lspace="0" rspace="0">{</mo><mi>x</mi><mo>∈</mo><mi>W</mi><mo>:</mo><mo stretchy="false">|</mo><mi>x</mi><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">|</mo><mo>≤</mo><mo stretchy="false">|</mo><mi>x</mi><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub><mo stretchy="false">|</mo></math> <math><mtext>for all</mtext><mspace width="0.3em"></mspace><mi>j</mi><mo stretchy="false" lspace="0" rspace="0">}</mo><mo>,</mo></math></p>
+<p>the Voronoi diagram of the jewels, cut to <math><mi>W</mi></math>. The left wing is the mirror image of the right one: the same map again.</p>
+<h2>The graph <math><mi>G</mi></math></h2>
+<p>One vertex for each pane, one edge for each two panes with a common border of positive length. Panes that meet only in a corner are not joined. Every pane is connected, so <math><mi>G</mi></math> is planar.</p>
+<h2>The numbers</h2>
+<p><math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mi>k</mi><mo stretchy="false" lspace="0" rspace="0">)</mo></math> is the number of maps</p>
+<p class="line"><math><mi>c</mi><mo>:</mo><mo stretchy="false" lspace="0" rspace="0">{</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>13</mn><mo stretchy="false" lspace="0" rspace="0">}</mo><mo>→</mo><mo stretchy="false" lspace="0" rspace="0">{</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>k</mi><mo stretchy="false" lspace="0" rspace="0">}</mo><mo>,</mo></math> <math><mi>c</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>≠</mo><mi>c</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>j</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mspace width="0.4em"></mspace><mtext>for all edges</mtext><mspace width="0.3em"></mspace><mi>i</mi><mi>j</mi><mo>.</mo></math></p>
+<p>It is a polynomial in <math><mi>k</mi></math>, the chromatic polynomial of <math><mi>G</mi></math>. For the map you see now:</p>
+<p class="line" id="polynomial">the engine is starting</p>
+<p>“Ways to finish” counts the colourings with 4 colours that agree with the panes already painted.</p>
+<h2>The theorem</h2>
+<p><math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>4</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>&gt;</mo><mn>0</mn></math> for every planar graph <math><mi>G</mi></math> without loops (Appel and Haken 1976; checked in Coq by Gonthier 2005). This page does not prove it. It computes <math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>4</mn><mo stretchy="false" lspace="0" rspace="0">)</mo></math> for the one map you see.</p>
+<h2>Three colours</h2>
+<p>If a pane that does not touch the rim has an odd number of neighbours, and only three panes meet at each of its corners, its neighbours form an odd cycle. Then three colours are not enough: <math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>3</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mn>0</mn></math>. Some positions of the jewels give <math><mi>P</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>G</mi><mo>,</mo><mn>3</mn><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>&gt;</mo><mn>0</mn></math>. From the first map, moving one jewel can lead there.</p>
+<h2>What is exact</h2>
+<p>The engine decides from the jewels’ coordinates, in whole numbers and without rounding, which panes share a border. From these borders it computes the polynomial and the counts. The picture is drawn with rounded numbers.</p>
+<h2>What can vary</h2>
+<p>The 13 positions and the paint of each pane. Jewels stay at least 15 units from each other and 7 from the rim (the wing is 175 units wide), and only where every pane is connected and every border can be seen clear of the rim. At other places a jewel you drag stops or jumps ahead.</p>
+</section>
+<script type="module" src="main.js"></script>
