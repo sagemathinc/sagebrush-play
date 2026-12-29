@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>The cubic honeycombs {4,3,n}</title>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="geo.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="modulepreload" href="formula.js">
+<canvas id="world" aria-label="Space tiled by cubes: the edges of the cubes are drawn as beams. With a keyboard: arrow keys to look or to turn, space to walk."></canvas>
+<div id="marks"><span id="a0"></span><span id="a1"></span><span id="a2"></span></div>
+<header id="what">
+  <h1 id="space"></h1>
+  <p id="round"></p>
+  <p id="curv"></p>
+  <p id="cee"></p>
+  <p class="key"><i>K</i>: sectional curvature</p>
+  <p class="key"><i>ℓ</i>: from centre to next centre</p>
+  <p id="cube"></p>
+</header>
+<main id="panel">
+  <div id="ways">
+    <button id="square" aria-pressed="true">Walk</button><button id="ball" aria-pressed="false">Count</button><button id="triangle" aria-pressed="false">Triangle</button><button id="info" aria-label="Definitions and theorems"><i>i</i></button>
+  </div>
+  <div id="result">
+    <canvas id="plan" aria-hidden="true"></canvas>
+    <button id="less" aria-label="One door fewer">−</button>
+    <div id="told" aria-live="polite"><p id="label"></p><p id="sum"></p><p id="extra"></p><p id="more"></p></div>
+    <button id="plus" aria-label="One door more">+</button>
+  </div>
+  <div id="bend" role="slider" tabindex="0" aria-label="n, the number of cubes round each edge" aria-valuemin="3" aria-valuemax="7" aria-valuenow="4"><canvas id="fan"></canvas></div>
+</main>
+<section id="sheet" role="dialog" aria-label="Definitions and theorems" hidden>
+  <div id="page">
+  <h2>The space</h2>
+  <p><i>X</i> is the complete, simply connected Riemannian 3-manifold of constant sectional curvature <i>K</i>: the sphere S³ if <i>K</i> &gt; 0, Euclidean space E³ if <i>K</i> = 0, hyperbolic space H³ if <i>K</i> &lt; 0. It is <i>X</i> itself, not a quotient of it. Every plane section at every point has the same curvature:</p>
+  <p class="f" id="f1"></p>
+  <p>so the Ricci tensor is 2<i>K</i> times the metric, and the scalar curvature is 6<i>K</i>.</p>
+  <h2>The tiling</h2>
+  <p>{4,3,<i>n</i>} is the regular honeycomb of cubes with <i>n</i> cubes round each edge. The dihedral angle of its cube is 2π/<i>n</i>. In E³ a cube has 90°; in S³ a regular cube has more, in H³ less, and the angle fixes the size of the cube against the curvature. With ℓ the distance between the centres of two cubes that share a face:</p>
+  <p class="f" id="f2"></p>
+  <p class="f" id="f9"></p>
+  <p class="f" id="f10"></p>
+  <p>Only <i>K</i>ℓ² has a meaning without a unit of length. That is the number shown.</p>
+  <p><i>n</i> = 3: the 8 cubes of the 4-dimensional cube's boundary, projected to S³. <i>n</i> = 4: the cubes of the lattice ℤ³. <i>n</i> = 5: compact cubes in H³. <i>n</i> = 6: the corners are ideal points, on the sphere at infinity; the volume is finite. <i>n</i> = 7: the three faces at a corner have no common point, not even at infinity; the cell has infinite volume.</p>
+  <h2>The model</h2>
+  <p>The points of <i>X</i> are the solutions of</p>
+  <p class="f" id="f3"></p>
+  <p>(with <i>w</i> &gt; 0 if <i>K</i> ≤ 0). For <i>k</i> ≠ 0 the metric is d<i>x</i>² + d<i>y</i>² + d<i>z</i>² − d<i>w</i>²/<i>k</i>, of curvature −<i>k</i>. The step through a door in the direction <i>x</i> is the translation along that axis,</p>
+  <p class="f" id="f4"></p>
+  <p>and likewise for <i>y</i> and <i>z</i>. These matrices have their entries in ℤ[<i>C</i>], where <i>C</i> = 0, 1, 2 for <i>n</i> = 3, 4, 6, and</p>
+  <p class="f" id="f5"></p>
+  <p class="f" id="f6"></p>
+  <h2>Three measurements</h2>
+  <p><b>Walk.</b> Four doors round one edge turn you by 4 · 2π/<i>n</i> about it. This is 2π only for <i>n</i> = 4.</p>
+  <p><b>Count.</b> The number of cubes at most <i>d</i> doors away. In E³ it is (2<i>d</i> + 1)(2<i>d</i>² + 2<i>d</i> + 3)/3. In H³ it grows exponentially with <i>d</i>. The symmetry group of the tiling acts transitively on the cubes, so the number is the same from every cube.</p>
+  <p><b>Triangle.</b> Its corners are three centres, with a right angle and two legs of <i>m</i> doors. (A door is a face of a cube: through it one goes to the next.) By the Gauss-Bonnet theorem the sum of its angles minus π is <i>K</i> times its area. The two other angles are α, with</p>
+  <p class="f" id="f7"></p>
+  <p>where <i>T</i><sub><i>m</i></sub> is the Chebyshev polynomial. For <i>n</i> = 3 only <i>m</i> = 1 is offered: two doors lead to the antipode.</p>
+  <h2>Exact and rounded</h2>
+  <p>Exact, computed by the engine in whole numbers of ℤ[<i>C</i>]: which doors lead back to the first cube, the counts, and <i>T</i><sub><i>m</i></sub>(<i>C</i>). Two cubes are the same if and only if the four coordinates of their centres are equal.</p>
+  <p>Rounded: the picture and the decimals. The volume of a cube is a numerical integral, from Schläfli's formula; with <i>K</i> = 1 or −1 and <i>e</i> the length of the cube's edge,</p>
+  <p class="f" id="f8"></p>
+  <p class="f" id="f11"></p>
+  <p>in H³; in S³ with cos instead of cosh, and with the limits exchanged.</p>
+  <p>If <i>n</i> isn't a whole number, the space with that <i>K</i> exists, and so does a cube with the angle 2π/<i>n</i>, but its copies don't close up round an edge. Then the picture shows no tiling.</p>
+  <p>The picture is the view of an eye inside <i>X</i>: light goes along geodesics. The beams are the cubes' edges. Their colour shows the distance from the first cube (Walk) or from the right angle (Triangle), and in Count the number of doors from the cube in the middle. Walk and Triangle hide what is far away in mist.</p>
+  <p>Count shows the cubes from outside, in the conformal picture (<i>x</i>, <i>y</i>, <i>z</i>, <i>w</i>) ↦ 2(<i>x</i>, <i>y</i>, <i>z</i>)/(1 + <i>w</i>): the Poincaré ball for H³, whose rim is the sphere at infinity; the stereographic projection for S³, where the eighth cube is all that lies outside the others.</p>
+  <h2>Other parameters</h2>
+  <p>Other regular honeycombs {<i>p</i>,<i>q</i>,<i>r</i>}: H³ has four with compact cells, {4,3,5}, {5,3,4}, {5,3,5}, {3,5,3}. Quotients: a discrete group of isometries of <i>X</i> that acts freely gives a manifold Γ\<i>X</i> with the same curvature, closed if the quotient is compact. Other geometries: of Thurston's eight, the five not shown here don't have constant curvature.</p>
+  </div>
+  <button id="close" aria-label="Close">Close</button>
+</section>
+<script type="module" src="main.js"></script>
+</html>
