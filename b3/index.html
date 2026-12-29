@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>y² = x³ + ax + b · curve, periods, τ</title>
+<link rel="modulepreload" href="curve.js">
+<link rel="modulepreload" href="draw.js">
+<link rel="modulepreload" href="exact.js">
+<link rel="modulepreload" href="../engine.js">
+<style>
+* {box-sizing:border-box}
+html {background:#070813;color:#f6f4ff;font:16px/1.35 'STIX Two Text','Times New Roman',Times,serif;font-variant-numeric:lining-nums;color-scheme:dark}
+body {margin:0;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.big,.f math {math-style:normal}
+canvas {position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.off {display:none !important}
+.hide {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+p {margin:0}
+math {font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math,serif}
+#stage {position:absolute;inset:0;display:grid;touch-action:none;cursor:default;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(6px,env(safe-area-inset-bottom)) env(safe-area-inset-left);
+ grid-template:"head head" 58px "curve curve" 1fr "periods periods" 52px "lattice lattice" 184px "domain ab" 196px / 44% 56%}
+section {position:relative;min-width:0;min-height:0}
+section p,#facts,#points {pointer-events:none}
+header {grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 0 16px}
+h1 {font-weight:400;font-size:27px;line-height:1;margin:0;white-space:nowrap}
+.do,#ea,#eb {color:#ffd98f}
+#curve {grid-area:curve}
+#facts,#points {padding-right:16px;border-radius:12px;background:linear-gradient(90deg,#0d102980 75%,#0d102900)}
+#facts {position:absolute;left:16px;top:2px;font-size:17px;line-height:1.3;color:#c9cce2}
+.val {color:#fff}
+#pieces {font-size:16px;color:#fff;margin-top:3px}
+#points {position:absolute;left:16px;bottom:4px;font-size:17px;line-height:1.35}
+#points .two,#points .flat,#points .bad {display:none}
+.sum #points .two {display:block}
+.plane #points .flat {display:block}
+.plane #points .real,.singular #points .real {display:none}
+.singular #points .bad {display:block}
+.singular.plane #points .bad {display:none}
+.singular #lcap,.singular #same,.sum #points #rP,.sum .int {display:none}
+.cP {color:#ffe3a6}
+.cQ {color:#a9f0ff}
+.cR {color:#fff}
+#tools {position:absolute;right:10px;top:53%;transform:translateY(-50%);display:grid;gap:46px}
+#tools button {width:62px;height:42px;border-radius:21px;font-size:17px}
+button {color:inherit;font:inherit;border:1px solid #fff3e540;background:#161a33cc;border-radius:50%;padding:0;cursor:pointer;display:grid;place-content:center}
+button[aria-pressed=true] {background:#ffd98f;color:#15131f;border-color:#ffd98f}
+button:focus-visible {outline:2px solid #ffedbb;outline-offset:2px}
+#info {width:42px;height:42px;font:italic 23px/1 'Times New Roman',Times,serif;flex:none}
+#periods {grid-area:periods;padding:2px 0 0 16px;font-size:15.5px;line-height:24px;white-space:nowrap;color:#c9cce2;overflow:hidden}
+#periods math {color:#fff}
+.more {color:#aab0d0}
+#lattice {grid-area:lattice}
+section #same {top:24px}
+#lcap,#same,#ab p {position:absolute;left:16px;top:2px;font-size:16px;color:#c9cce2}
+#domain {grid-area:domain}
+#tcap,#tval {position:absolute;left:12px;bottom:23px;font-size:16px;white-space:nowrap;color:#c9cce2}
+#tval {bottom:0;font-size:17px;color:#fff}
+#ab {grid-area:ab;cursor:crosshair}
+#ab #abv {top:26px}
+#ab p {left:auto;right:8px;text-align:right;line-height:1.3;top:4px;color:#ffd98f;font-size:17px}
+.knob {position:absolute;z-index:1;left:-23px;top:-23px;width:46px;height:46px;border:0;background:none;cursor:grab;touch-action:none}
+.knob:active {cursor:grabbing}
+svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.5}
+dialog {background:#10132af7;color:inherit;margin:auto;border:1px solid #ffffff2a;border-radius:22px;padding:24px 22px 28px;width:min(620px,94vw);max-height:88dvh;overflow-y:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+dialog::backdrop {background:#040514b3}
+dialog h2 {font-size:25px;font-weight:400;margin:0 50px 8px 0}
+dialog h3 {font-size:18px;font-weight:600;margin:20px 0 4px;color:#ffd98f}
+dialog p {font-size:16.5px;line-height:1.5;margin:7px 0;color:#dfe0ee;overflow-wrap:anywhere}
+dialog .n {white-space:nowrap}
+dialog p.f {text-align:center;margin:10px 0;overflow-x:auto;overflow-y:hidden;font-size:18px;color:#fff}
+#close {position:absolute;top:16px;right:14px;width:42px;height:42px}
+@media (max-height:770px) {#stage {grid-template-rows:48px 1fr 50px 134px 150px}#info {width:38px;height:38px}}
+@media (max-height:690px) {#points #rP,section #same,.sum #points .real.two:first-child {display:none}#stage {grid-template-rows:44px 1fr 49px 112px 140px}}
+@media (min-aspect-ratio:1/1) {
+ #stage {grid-template:"head periods periods" 64px "curve lattice lattice" 1fr "curve domain ab" 42% / 1fr minmax(170px,21%) minmax(200px,25%)}
+ header {padding-right:24px}
+ #periods {padding-top:8px}
+}
+@media (min-aspect-ratio:1/1) and (min-width:1000px) {h1 {font-size:36px}#facts,#points {font-size:20px}#pieces {font-size:18px}#periods {font-size:18px}
+ #stage {grid-template-rows:80px 1fr 42%}#periods {line-height:28px;padding-top:14px}#tcap,#tval,#lcap,#same,#ab p {font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="base" aria-hidden="true"></canvas>
+<canvas id="live" aria-hidden="true"></canvas>
+<main id="stage">
+<header>
+<h1><math aria-label="The curve"><mrow><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup></mrow><mrow id="ea"><mo id="sa" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="na">1</mn><mi>x</mi></mrow><mrow id="eb"><mo id="sb" form="infix" lspace="0.22em" rspace="0.22em">+</mo><mn id="nb">1</mn></mrow></math></h1>
+<button id="info" aria-label="Definitions, conventions, exact values">i</button>
+</header>
+<button class="knob" id="kab" aria-label="a and b: move with the arrow keys"></button>
+<button class="knob" id="kP" aria-label="Point P: move with the arrow keys"></button>
+<button class="knob off" id="kQ" aria-label="Point Q: move with the arrow keys"></button>
+<section id="curve" aria-label="The real points of the curve">
+<div id="facts">
+<p><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>16</mn><mo stretchy="false">(</mo><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mrow class="val"><mo form="prefix" lspace="0em" rspace="0em" id="ds" class="off">−</mo><mn id="dn">0</mn></mrow></math></p>
+<p><math class="big"><mi>j</mi><mo>=</mo><mn>1728</mn><mfrac><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac><mo id="je">=</mo><mrow class="val"><mo form="prefix" lspace="0em" rspace="0em" id="js" class="off">−</mo><mn id="jn">0</mn></mrow></math></p>
+<p id="pieces"></p>
+</div>
+<div id="tools">
+<button id="sum" aria-pressed="false" aria-label="Show a second point Q and the sum P + Q"><math><mi>P</mi><mo>+</mo><mi>Q</mi></math></button>
+<button id="plane" aria-pressed="false" aria-label="Show the roots in the complex x-plane and the curve where y has absolute value 1"><math><mi>x</mi><mo>∈</mo><mi mathvariant="normal">ℂ</mi></math></button>
+</div>
+<div id="points">
+<div class="real two"><span class="do">Drag</span> P and Q</div>
+<div class="real" id="rP"><span class="do">Drag</span> <math><mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><mo form="prefix" lspace="0em" rspace="0em" id="xs" class="off">−</mo><mn id="xn">0</mn><mo>,</mo><mo form="prefix" lspace="0em" rspace="0em" id="ys" class="off">−</mo><mn id="yn">0</mn><mo stretchy="false">)</mo></math></div>
+<div class="real cP"><math class="big"><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mrow class="int"><mo>=</mo><msubsup><mo stretchy="false">∫</mo><mi>O</mi><mi>P</mi></msubsup><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>2</mn><mi>y</mi></mrow></mfrac></mrow><mo>≡</mo><mn id="zP">0</mn><msub><mi>ω</mi><mn>1</mn></msub><mrow id="oP"><mo form="infix" lspace="0.22em" rspace="0.22em">+</mo><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><mn>2</mn></mrow></math></div>
+<div class="real two cQ"><math><mi>z</mi><mo stretchy="false">(</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>≡</mo><mn id="zQ">0</mn><msub><mi>ω</mi><mn>1</mn></msub><mrow id="oQ"><mo form="infix" lspace="0.22em" rspace="0.22em">+</mo><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><mn>2</mn></mrow></math></div>
+<div class="real two cR"><math><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>≡</mo><mn id="zR">0</mn><msub><mi>ω</mi><mn>1</mn></msub><mrow id="oR"><mo form="infix" lspace="0.22em" rspace="0.22em">+</mo><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><mn>2</mn></mrow></math></div>
+<div class="flat">Roots of <math><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math></div>
+<div class="flat">and <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math>, that is <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>y</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math></div>
+<div class="bad" id="bad"></div>
+</div>
+</section>
+<section id="periods" aria-label="Periods">
+<p>real period <math><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mn id="w1">0</mn><mn id="w1x" class="more"></mn></math></p>
+<p id="second"><span id="kind"></span><math><msub><mi>ω</mi><mn>2</mn></msub><mo>=</mo><mrow id="half"><msub><mi>ω</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em">/</mo><mn>2</mn><mo form="infix" lspace="0.22em" rspace="0.22em">+</mo></mrow><mn id="w2">0</mn><mn id="w2x" class="more"></mn><mi id="unit">i</mi></math></p>
+</section>
+<section id="lattice" aria-label="The period lattice"><p id="lcap"><math><mi mathvariant="normal">ℂ</mi><mo lspace="0em" rspace="0em">/</mo><mi mathvariant="normal">Λ</mi><mo>,</mo><mspace width="0.4em"></mspace><mi mathvariant="normal">Λ</mi><mo>=</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>2</mn></msub></math>, the periods of <math><mi>d</mi><mi>x</mi><mo lspace="0em" rspace="0em">/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>y</mi><mo stretchy="false">)</mo></math></p><p id="same">Same colour, same <math><mi>z</mi></math>. The light: <math><mi>d</mi><mi>z</mi><mo lspace="0em" rspace="0em">/</mo><mi>d</mi><mi>t</mi><mo>=</mo><mn>1</mn></math> per second.</p></section>
+<section id="domain" aria-label="The fundamental domain"><p id="tcap"><math><mi>τ</mi><mo>=</mo><mrow id="t0"><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>1</mn></msub></mrow><mrow id="t1"><mo form="prefix" lspace="0em" rspace="0em">−</mo><msub><mi>ω</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>2</mn></msub></mrow><mrow id="t2"><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>2</mn></msub><mo>−</mo><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em">/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>ω</mi><mn>2</mn></msub><mo>−</mo><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mrow id="t3"><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>2</mn></msub><mo>−</mo><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>2</mn></msub></mrow><mrow id="t4"><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>1</mn></msub><mo>−</mo><msub><mi>ω</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math></p><p id="tval"><math><mi>τ</mi><mo>=</mo><mrow id="tv"><mn id="tr">0</mn><mo id="tp">+</mo><mn id="ti">1</mn><mi>i</mi></mrow><mrow id="tx" class="off"><mi>i</mi><mi>∞</mi></mrow></math></p></section>
+<section id="ab" aria-label="The plane of a and b"><p>Drag <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></math></p><p id="abv"><math><mo form="infix">=</mo><mo stretchy="false">(</mo><mo id="as" form="prefix" lspace="0em" rspace="0em">−</mo><mn id="an">0</mn><mo>,</mo><mo id="bs" form="prefix" lspace="0em" rspace="0em">−</mo><mn id="bn">0</mn><mo stretchy="false">)</mo></math></p></section>
+</main>
+<p id="say" class="hide" aria-live="polite"></p>
+<dialog aria-labelledby="about">
+<button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+<h2 id="about">Definitions</h2>
+<div id="sheet">
+<h3>This curve, exactly</h3>
+<p><span class="n"><math><mi>a</mi><mo>=</mo><mn id="xa">0</mn></math>,</span> <span class="n"><math><mspace width="1em"></mspace><mi>b</mi><mo>=</mo><mn id="xb">0</mn></math>,</span> <math><mspace width="1em"></mspace><mi mathvariant="normal">Δ</mi><mo>=</mo><mn id="xd">0</mn></math></p>
+<p class="whenE"><math><mi>j</mi><mo>=</mo><mn id="xj">0</mn></math></p>
+<p class="whenE"><math><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mn id="x1">0</mn></math></p>
+<p class="whenE"><math><mi>Im</mi><mspace width="0.17em"></mspace><msub><mi>ω</mi><mn>2</mn></msub><mo>=</mo><mn id="x2">0</mn></math></p>
+<p class="whenE"><math><mi>Re</mi><mspace width="0.17em"></mspace><msub><mi>ω</mi><mn>2</mn></msub><mo>=</mo><mn id="x3">0</mn></math></p>
+<p class="whenE"><math><mi>τ</mi><mo>=</mo><mn id="xt">0</mn></math></p>
+<p class="whenE"><math><mi>τ</mi><mo>=</mo><mi>γ</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo></math> with <math><mi>γ</mi><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn id="g0">0</mn></mtd><mtd><mn id="g1">0</mn></mtd></mtr><mtr><mtd><mn id="g2">0</mn></mtd><mtd><mn id="g3">0</mn></mtd></mtr></mtable><mo>)</mo></mrow></math></p>
+<p id="none"></p>
+<h3>Conventions</h3>
+<p class="f"><math><mi>E</mi><mo>:</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math></p>
+<p class="f"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>16</mn><mo stretchy="false">(</mo><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math></p>
+<p class="f"><math><mi>j</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>48</mn><mi>a</mi><msup><mo stretchy="false">)</mo><mn>3</mn></msup></mrow><mi mathvariant="normal">Δ</mi></mfrac><mo>=</mo><mn>1728</mn><mfrac><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac></math></p>
+<p>The differential is <span class="n"><math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>2</mn><mi>y</mi></mrow></mfrac></math>.</span> For <math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mi>y</mi></mfrac></math> every period is twice as large.</p>
+<p><math><mi mathvariant="normal">Λ</mi></math> is the group of integrals of <math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>2</mn><mi>y</mi></mrow></mfrac></math> over closed paths on <span class="n"><math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℂ</mi><mo stretchy="false">)</mo></math>.</span> The period <math><msub><mi>ω</mi><mn>1</mn></msub><mo>&gt;</mo><mn>0</mn></math> generates <span class="n"><math><mi mathvariant="normal">Λ</mi><mo>∩</mo><mi mathvariant="normal">ℝ</mi></math>.</span> The period <math><msub><mi>ω</mi><mn>2</mn></msub></math> has positive imaginary part, <span class="n"><math><mi mathvariant="normal">Λ</mi><mo>=</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>2</mn></msub></math>,</span> and its real part is <math><mn>0</mn></math> if <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math>,</span> <math><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>ω</mi><mn>1</mn></msub></math> if <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&lt;</mo><mn>0</mn></math>.</span></p>
+<p><math><mi>τ</mi></math> is the representative of <math><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>1</mn></msub></math> modulo <math><msub><mi>SL</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi mathvariant="normal">ℤ</mi><mo stretchy="false">)</mo></math> with <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&lt;</mo><mi>Re</mi><mspace width="0.17em"></mspace><mi>τ</mi><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>,</span> <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>τ</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>≥</mo><mn>1</mn></math>,</span> and <math><mi>Re</mi><mspace width="0.17em"></mspace><mi>τ</mi><mo>≥</mo><mn>0</mn></math> if <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>τ</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math>.</span></p>
+<h3>The curve as ℂ/Λ</h3>
+<p>With <math><mi>℘</mi></math> the Weierstrass function of <math><mi mathvariant="normal">Λ</mi></math> (so <span class="n"><math><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>4</mn><mi>a</mi></math>,</span> <span class="n"><math><msub><mi>g</mi><mn>3</mn></msub><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>4</mn><mi>b</mi></math>),</span> the map</p>
+<p class="f"><math><mi>z</mi><mo>↦</mo><mo stretchy="false">(</mo><mi>℘</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>℘</mi><mo>′</mo></msup><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"></mspace><mn>0</mn><mo>↦</mo><mi>O</mi></math></p>
+<p>is an isomorphism of <math><mi mathvariant="normal">ℂ</mi><mo lspace="0em" rspace="0em">/</mo><mi mathvariant="normal">Λ</mi></math> with <span class="n"><math><mi>E</mi><mo stretchy="false">(</mo><mi mathvariant="normal">ℂ</mi><mo stretchy="false">)</mo></math>.</span> Its inverse is the elliptic logarithm, the integral of <math><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>2</mn><mi>y</mi></mrow></mfrac></math> from <math><mi>O</mi></math> to <math><mi>P</mi></math> modulo <span class="n"><math><mi mathvariant="normal">Λ</mi></math>.</span> Small <math><mi>z</mi><mo>&gt;</mo><mn>0</mn></math> gives <span class="n"><math><mi>y</mi><mo>&lt;</mo><mn>0</mn></math>.</span></p>
+<p>The real points are the <math><mi>z</mi></math> in <math><mi mathvariant="normal">ℝ</mi><mo lspace="0em" rspace="0em">/</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>1</mn></msub></math> and, if <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math>,</span> also those in <span class="n"><math><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>ω</mi><mn>2</mn></msub><mo>+</mo><mi mathvariant="normal">ℝ</mi><mo lspace="0em" rspace="0em">/</mo><mi mathvariant="normal">ℤ</mi><msub><mi>ω</mi><mn>1</mn></msub></math>,</span> the oval. A colour in the parallelogram and the same colour on the curve belong to the same <span class="n"><math><mi>z</mi></math>.</span> The white light moves with <math><mi>d</mi><mi>z</mi><mo lspace="0em" rspace="0em">/</mo><mi>d</mi><mi>t</mi><mo>=</mo><mn>1</mn></math> per second, so it returns after <math><msub><mi>ω</mi><mn>1</mn></msub></math> seconds.</p>
+<p>Here <math><mi>z</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></math> is a multiple of <math><msub><mi>ω</mi><mn>1</mn></msub><mo lspace="0em" rspace="0em">/</mo><mn>1000</mn></math> (plus <math><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>ω</mi><mn>2</mn></msub></math> on the oval), and it is kept while <math><mi>a</mi></math> and <math><mi>b</mi></math> move. The line through <math><mi>P</mi></math> and <math><mi>Q</mi></math> (the tangent if <span class="n"><math><mi>P</mi><mo>=</mo><mi>Q</mi></math>)</span> meets <math><mi>E</mi></math> in <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>Q</mi><mo stretchy="false">)</mo></math>.</span></p>
+<h3>Computing the periods</h3>
+<p><math><mi>M</mi></math> is the arithmetic-geometric mean. If <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math>,</span> with roots <math><msub><mi>e</mi><mn>1</mn></msub><mo>&gt;</mo><msub><mi>e</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>e</mi><mn>3</mn></msub></math> of <span class="n"><math><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></math>:</span></p>
+<p class="f"><math><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mfrac><mi>π</mi><mrow><mi>M</mi><mo stretchy="false">(</mo><msqrt><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>3</mn></msub></mrow></msqrt><mo>,</mo><msqrt><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>2</mn></msub></mrow></msqrt><mo stretchy="false">)</mo></mrow></mfrac></math></p>
+<p class="f"><math><msub><mi>ω</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mi>π</mi><mi>i</mi></mrow><mrow><mi>M</mi><mo stretchy="false">(</mo><msqrt><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>3</mn></msub></mrow></msqrt><mo>,</mo><msqrt><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>−</mo><msub><mi>e</mi><mn>3</mn></msub></mrow></msqrt><mo stretchy="false">)</mo></mrow></mfrac></math></p>
+<p>If <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&lt;</mo><mn>0</mn></math>,</span> with the real root <math><mi>e</mi></math> and <span class="n"><math><mi>h</mi><mo>=</mo><msqrt><mrow><mn>3</mn><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><mi>a</mi></mrow></msqrt></math>:</span></p>
+<p class="f"><math><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><mi>M</mi><mo stretchy="false">(</mo><mn>2</mn><msqrt><mi>h</mi></msqrt><mo>,</mo><msqrt><mrow><mn>2</mn><mi>h</mi><mo>+</mo><mn>3</mn><mi>e</mi></mrow></msqrt><mo stretchy="false">)</mo></mrow></mfrac></math></p>
+<p class="f"><math><msub><mi>ω</mi><mn>2</mn></msub><mo>=</mo><mfrac><msub><mi>ω</mi><mn>1</mn></msub><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><mi>π</mi><mi>i</mi></mrow><mrow><mi>M</mi><mo stretchy="false">(</mo><mn>2</mn><msqrt><mi>h</mi></msqrt><mo>,</mo><msqrt><mrow><mn>2</mn><mi>h</mi><mo>−</mo><mn>3</mn><mi>e</mi></mrow></msqrt><mo stretchy="false">)</mo></mrow></mfrac></math></p>
+<p>A check that fixes the differential, with <span class="n"><math><mi>q</mi><mo>=</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>π</mi><mi>i</mi><msub><mi>ω</mi><mn>2</mn></msub><mo lspace="0em" rspace="0em">/</mo><msub><mi>ω</mi><mn>1</mn></msub></mrow></msup></math>:</span></p>
+<p class="f"><math><mi mathvariant="normal">Δ</mi><mo>=</mo><mo stretchy="false">(</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><msub><mi>ω</mi><mn>1</mn></msub></mfrac><msup><mo stretchy="false">)</mo><mn>12</mn></msup><mi>q</mi><munderover><mo>∏</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>q</mi><mi>n</mi></msup><msup><mo stretchy="false">)</mo><mn>24</mn></msup></math></p>
+<h3>What to look for</h3>
+<p><math><mi>j</mi></math> is real here, so <math><mi>τ</mi></math> stays on the bright line: <math><mi>Re</mi><mspace width="0.17em"></mspace><mi>τ</mi><mo>=</mo><mn>0</mn></math> for <span class="n"><math><mi>j</mi><mo>≥</mo><mn>1728</mn></math>,</span> <math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>τ</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math> for <span class="n"><math><mn>0</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mn>1728</mn></math>,</span> <math><mi>Re</mi><mspace width="0.17em"></mspace><mi>τ</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> for <span class="n"><math><mi>j</mi><mo>≤</mo><mn>0</mn></math>.</span> On the axis <math><mi>b</mi><mo>=</mo><mn>0</mn></math> is <span class="n"><math><mi>τ</mi><mo>=</mo><mi>i</mi></math>,</span> on the axis <math><mi>a</mi><mo>=</mo><mn>0</mn></math> is <span class="n"><math><mi>τ</mi><mo>=</mo><mi>ρ</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>π</mi><mi>i</mi><mo lspace="0em" rspace="0em">/</mo><mn>3</mn></mrow></msup></math>.</span></p>
+<p>Change <math><mi>b</mi></math> to <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mi>b</mi></math>:</span> <math><mi>j</mi></math> and <math><mi>τ</mi></math> stay, <math><mi mathvariant="normal">Λ</mi></math> becomes <span class="n"><math><mi>i</mi><mi mathvariant="normal">Λ</mi></math>.</span> This is the quadratic twist by <span class="n"><math><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>1</mn></math>.</span></p>
+<p>On <math><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></math> write <span class="n"><math><mi>a</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><mn>3</mn><msup><mi>r</mi><mn>2</mn></msup></math>,</span> <span class="n"><math><mi>b</mi><mo>=</mo><mn>2</mn><msup><mi>r</mi><mn>3</mn></msup></math>.</span> The five marked points are the only ones of our grid on it here. For <math><mi>r</mi><mo>&gt;</mo><mn>0</mn></math> the double root <math><mi>r</mi></math> is a node with real tangents. Near it <math><msub><mi>ω</mi><mn>1</mn></msub></math> grows like a logarithm, while the shortest imaginary period tends to <span class="n"><math><mi>π</mi><mi>i</mi><mo lspace="0em" rspace="0em">/</mo><msqrt><mrow><mn>3</mn><mi>r</mi></mrow></msqrt></math>:</span></p>
+<p class="f"><math><msub><mi>ω</mi><mn>1</mn></msub><mo>≈</mo><mfrac><mi>m</mi><msqrt><mrow><mn>3</mn><mi>r</mi></mrow></msqrt></mfrac><mi>log</mi><mspace width="0.17em"></mspace><mfrac><mrow><mn>1728</mn><msup><mi>r</mi><mn>3</mn></msup></mrow><msqrt><mrow><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi mathvariant="normal">Δ</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo></mrow></msqrt></mfrac></math></p>
+<p>with <math><mi>m</mi><mo>=</mo><mn>1</mn></math> for <math><mi mathvariant="normal">Δ</mi><mo>&gt;</mo><mn>0</mn></math> and <math><mi>m</mi><mo>=</mo><mn>2</mn></math> for <span class="n"><math><mi mathvariant="normal">Δ</mi><mo>&lt;</mo><mn>0</mn></math>,</span> where the one component passes the node twice.</p>
+<p>For <math><mi>r</mi><mo>&lt;</mo><mn>0</mn></math> the two exchange: <math><msub><mi>ω</mi><mn>1</mn></msub></math> tends to <math><mi>π</mi><mo lspace="0em" rspace="0em">/</mo><msqrt><mrow><mn>3</mn><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>r</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo></mrow></msqrt></math> and the imaginary period grows. For <span class="n"><math><mi>r</mi><mo>=</mo><mn>0</mn></math>,</span> the cusp, both grow.</p>
+<h3>The button x ∈ ℂ</h3>
+<p>It shows the three roots <math><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><mo>,</mo><msub><mi>p</mi><mn>3</mn></msub></math> in the <math><mi>x</mi></math>-plane, with</p>
+<p class="f"><math><msub><mi>p</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></math></p>
+<p class="f"><math><mi>a</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>3</mn></msub><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>3</mn></msub></math></p>
+<p class="f"><math><mi>b</mi><mo>=</mo><mo form="prefix" lspace="0em" rspace="0em">−</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>3</mn></msub></math></p>
+<p>and the curve <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>x</mi><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>x</mi><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>x</mi><mo>−</mo><msub><mi>p</mi><mn>3</mn></msub><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math>,</span> which is <span class="n"><math><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mi>y</mi><mo stretchy="false" lspace="0em" rspace="0em">|</mo><mo>=</mo><mn>1</mn></math>.</span> It is the slice <math><mi>z</mi><mo>=</mo><mn>0</mn></math> of the surface in space on which the product of the distances to these three points is 1.</p>
+<h3>Other equations</h3>
+<p>The parameters are <math><mi>a</mi></math> and <span class="n"><math><mi>b</mi></math>,</span> here multiples of <span class="n"><math><mfrac><mn>1</mn><mn>100</mn></mfrac></math>.</span> Replacing <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></math> by <math><mo stretchy="false">(</mo><msup><mi>u</mi><mn>4</mn></msup><mi>a</mi><mo>,</mo><msup><mi>u</mi><mn>6</mn></msup><mi>b</mi><mo stretchy="false">)</mo></math> divides <math><mi mathvariant="normal">Λ</mi></math> by <math><mi>u</mi></math> and keeps <span class="n"><math><mi>j</mi></math>.</span> Any <math><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> with <math><mi>f</mi></math> a cubic without a double root becomes this form after a linear change of <math><mi>x</mi></math> and a scaling of <math><mi>y</mi></math> over <span class="n"><math><mi mathvariant="normal">ℂ</mi></math>.</span> If <math><mi>f</mi></math> has degree 5 or 6 and no double root, the genus is 2, there are two independent differentials <math><mi>d</mi><mi>x</mi><mo lspace="0em" rspace="0em">/</mo><mi>y</mi></math> and <span class="n"><math><mi>x</mi><mspace width="0.17em"></mspace><mi>d</mi><mi>x</mi><mo lspace="0em" rspace="0em">/</mo><mi>y</mi></math>,</span> and the periods form a lattice in <span class="n"><math><msup><mi mathvariant="normal">ℂ</mi><mn>2</mn></msup></math>.</span></p>
+<h3>What is computed how</h3>
+<p><span class="n"><math><mi mathvariant="normal">Δ</mi></math>,</span> <span class="n"><math><mi>j</mi></math>,</span> the number of components, the case <math><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>0</mn></math> and <math><mi>γ</mi></math> come from integer arithmetic. The 30 digits of <math><msub><mi>ω</mi><mn>1</mn></msub></math> and of <math><mi>Im</mi><mspace width="0.17em"></mspace><msub><mi>ω</mi><mn>2</mn></msub></math> and the digits of <math><mi>τ</mi></math> in this sheet are correctly rounded: the engine isolates the roots by exact changes of sign and encloses every later step between two rational bounds. The pictures, the coordinates of <span class="n"><math><mi>P</mi></math>,</span> and the periods in the moment before the engine answers are floating point.</p>
+</div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
