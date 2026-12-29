@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Does a page live while you look at another tab?</title>
+<style>
+  body { margin: 0; padding: 16px; background: #fff; color: #111; font: 17px/1.4 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; } p { margin: 0 0 12px; }
+  button, a.go { display: inline-block; font: inherit; font-weight: 600; padding: 11px 18px; border: 0; border-radius: 10px; background: #06713a; color: #fff; text-decoration: none; }
+  button.plain { background: #eee; color: #111; font-weight: 400; }
+  [hidden] { display: none !important; }
+  ul { margin: 0 0 12px; padding: 0; list-style: none; } li { margin: 0 0 8px; } li b { display: block; font-size: 19px; color: #06713a; } li.bad b { color: #a11; }
+  .small { font-size: 13px; color: #555; overflow-wrap: anywhere; }
+</style>
+<h1>Does a page live while you look at another tab?</h1>
+<p id="what">This tests whether your phone keeps a page that uses as much memory as Linux in a browser tab, about 670 MB, while another tab is in front.</p>
+<ul id="lines"></ul>
+<p id="say" role="status"></p>
+<p><button id="take" type="button" hidden></button>
+<a id="away" class="go" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" hidden>Open claude.ai</a></p>
+<p><button id="free" class="plain" type="button" hidden>Free the memory</button>
+<button id="anew" class="plain" type="button" hidden>Start again</button></p>
+<p class="small" id="agent"></p>
+<p class="small">It doesn't test whether a connection lives. This page sends nothing. It keeps its result in this browser, in case it is loaded again.</p>
+<script src="away.js"></script>
