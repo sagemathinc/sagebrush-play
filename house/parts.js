@@ -36,6 +36,9 @@ export const KINDS = {
  // E(C): the lattice is the floor, the torus above it has its angles
  "complex-torus"({ lift }, E) { const A = M.analytic(E), t = R.complexRoom(E, A, lift); return { ...t, A, glow: COLOUR.C, pools: [{ at: [0, 0, null], r: 1.2, col: dimmed(COLOUR.C, 0.30) }] }; },
  "mordell-weil": garden,
+ // Frobenius: a stone one steps on; and the circle of π / √p on the floor
+ stone: ({ p }, E) => { const c = R.tint(M.trace(E, p), p); return { lines: [0.20, 0.34].map((r) => ({ pts: Array.from({ length: 28 }, (_, i) => [r * cos((TAU * i) / 28), r * sin((TAU * i) / 28), 0.015]), closed: true, col: dimmed(c, 0.9), halo: 0.05, core: 0.006 })), pools: [{ at: [0, 0, 0], r: 0.7, col: dimmed(c, 0.22) }] }; },
+ "frobenius-angles"({ radius: r, primes }, E) { return { glow: hex("#aab4ff"), lines: [{ pts: Array.from({ length: 96 }, (_, i) => [r * cos((TAU * i) / 96), r * sin((TAU * i) / 96), 0]), closed: true, col: dimmed(COLOUR.white, 0.5), halo: 0.05, core: 0.005 }, { pts: [[-r - 0.2, 0, 0], [r + 0.2, 0, 0]], col: dimmed(COLOUR.white, 0.25), halo: 0.03, core: 0.004 }], points: primes.flatMap((p) => { const a = M.trace(E, p), x = a / (2 * sqrt(p)); return [1, -1].map((s) => ({ at: [r * x, s * r * sqrt(1 - x * x), 0.05], col: R.tint(a, p), size: 0.16 })); }) }; },
  // L(E, s): the floor is the plane of s = σ + it, a wave for each σ, as high as |L|, its colour the angle of L
  "l-waves"({ width: w, depth, height, t: T }, E) {
   const L = M.lfunction(E); if (!L) return {}; const S = [1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9, 2.15, 2.4], n = 150, V = S.map((s) => Array.from({ length: n + 1 }, (_, i) => L.at([s, (i / n) * T]))), peak = max(...V.flat().map((v) => hypot(...v))), x = (t) => (t * w) / (2 * T), y = (s) => ((s - 1) / 1.4) * depth, k = height / peak, lines = [], points = [];

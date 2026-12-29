@@ -2,7 +2,7 @@
 import { build, without } from "./house.js"; import { walk, support } from "./walk.js"; import { light } from "./light.js"; import { KINDS } from "./parts.js";
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), dimmed = (c, a) => [c[0], c[1], c[2], a], mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t), $ = (id) => document.getElementById(id), FONT = '"STIX Two Math","STIX Two Text","STIXGeneral","Cambria Math","DejaVu Serif","Times New Roman",serif', still = matchMedia("(prefers-reduced-motion: reduce)");
 export function show(doc, on = {}) {
- const stage = $("stage"), canvas = $("picture"), G = light(canvas); let H, rooms = [], signs = null, glass = 0, dpr = Math.min(2, devicePixelRatio || 1), W = 1, Hh = 1, hands = null, seen = new Set(), slow = 0, was = 0, where = null, board = null, boarded = null, away = false;
+ const stage = $("stage"), canvas = $("picture"), G = light(canvas); let H, rooms = [], signs = null, glass = 0, dpr = Math.min(2, devicePixelRatio || 1), W = 1, Hh = 1, hands = null, seen = new Set(), slow = 0, was = 0, where = null, board = null, boarded = null, away = false, names = [];
  if (!G) { $("nothing").hidden = false; return null; }
 
  // - from the house to the light: walls, edges, things
@@ -62,7 +62,7 @@ export function show(doc, on = {}) {
  const fine = (pts) => pts.flatMap((p, i) => { if (!i) return [p]; const a = pts[i - 1], l = Math.hypot(...p.map((x, k) => x - a[k])), n = Math.max(1, Math.ceil(l / 4)); return Array.from({ length: n }, (_, k) => a.map((x, m) => x + ((p[m] - x) * (k + 1)) / n)); });
  const SUB = "₀₁₂₃₄₅₆₇₈₉ₚ", SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁽ʳ⁾", low = (c) => (SUB.includes(c) ? ["0123456789p"[SUB.indexOf(c)], 16] : SUP.includes(c) ? ["0123456789−(r)"[SUP.indexOf(c)], -34] : null);
  function letters() { // one cell for each name; a small letter below stands for ₀ ₁ ... ₚ
-  const names = [...new Set([...H.doors, ...H.objects].map((d) => d.title).filter(Boolean))].slice(0, 64), sheet = document.createElement("canvas"); sheet.width = 1024; sheet.height = 2048; const c = sheet.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, 1024, 2048); c.textBaseline = "alphabetic"; const font = FONT;
+  names = [...new Set([...H.doors, ...H.objects].map((d) => d.title).concat(H.doc.names ?? []).filter(Boolean))].slice(0, 64);  const sheet = document.createElement("canvas"); sheet.width = 1024; sheet.height = 2048; const c = sheet.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, 1024, 2048); c.textBaseline = "alphabetic"; const font = FONT;
   const write = (t, x, y, run) => { let u = x; for (const ch of t) { const s = low(ch); c.font = s ? `54px ${font}` : `88px ${font}`; if (run) c.fillText(s ? s[0] : ch, u, y + (s ? s[1] : 0)); u += c.measureText(s ? s[0] : ch).width + (s ? 0 : 1); } return u - x; };
   names.forEach((t, i) => { const X = (i % 4) * 256, Y = Math.floor(i / 4) * 128, w = write(t, 0, 0), g = Math.min(1, 236 / w), x = -w / 2, y = 26 ; c.save(); c.beginPath(); c.rect(X, Y, 256, 128); c.clip(); c.translate(X + 128, Y + 64); c.scale(g, g); c.globalCompositeOperation = "lighter"; c.fillStyle = "#00f"; c.shadowColor = "#00f"; c.shadowBlur = 16; write(t, x, y, true); c.shadowBlur = 0; c.fillStyle = "#ff0"; write(t, x, y, true); c.restore(); });
   G.letters(sheet); const list = [], far = (d, r) => { const m = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, r.open.includes("ceiling") ? 1 : r.z1], i = d.axis === "x" ? 0 : 1; if (!i && !r.open.length) m[0] = d.at < m[0] ? r.x1 : r.x0; return m; }; // (in the glass house: at the wall opposite the door)
@@ -134,6 +134,6 @@ export function show(doc, on = {}) {
   if (stick) { stick.hidden = !s?.on; if (s?.on) { stick.style.transform = `translate(${s.at[0]}px,${s.at[1]}px)`; knob.style.transform = `translate(${s.to[0] - s.at[0]}px,${s.to[1] - s.at[1]}px)`; } }
  }
  new ResizeObserver(size).observe(stage); size(); requestAnimationFrame(draw); G.lose(() => { $("nothing").hidden = false; });
- const api = { G, house: () => H, get hands() { return hands; }, scene, changed(on_) { away = on_; const me = hands.me; if (on_) { if (hands.state.mode === "glass") hands.leave(); if (hands.state.mode === "fly") hands.mode("walk"); hands.shift(me.p); glass = 0; } else { boarded = null; board?.free(); board = null; hands.shift(me.p); size(); } } };
+ const api = { G, house: () => H, get hands() { return hands; }, scene, signs: (list) => G.signs(list.map((s) => ({ far: 30, size: 0.4, ...s, cell: names.indexOf(s.title) }))), changed(on_) { away = on_; const me = hands.me; if (on_) { if (hands.state.mode === "glass") hands.leave(); if (hands.state.mode === "fly") hands.mode("walk"); hands.shift(me.p); glass = 0; } else { boarded = null; board?.free(); board = null; hands.shift(me.p); size(); } } };
  return { load, hands, api, visit, again() { where = null; boarded = null; }, get house() { return H; }, get seen() { return [...seen].map((r) => r.id); }, get dpr() { return dpr; } };
 }

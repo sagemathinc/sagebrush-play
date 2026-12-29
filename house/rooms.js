@@ -48,9 +48,10 @@ export function complexRoom(E, A, z0 = 0.30) {
 }
 
 // - the room of a prime: E over F_p, and with it E(Q_p)
+export const tint = (ap, p) => { const x = ap / (2 * sqrt(p)); return x < 0 ? mix([0.72, 0.50, 1], [0.24, 0.66, 1], min(1, -1.25 * x)) : mix([0.72, 0.50, 1], [1, 0.58, 0.26], min(1, 1.25 * x)); }; // (the colour is a_p / 2 sqrt p)
 export function good(E, F, ap) {
  const { p, m, n } = F, s = m === 1 ? max(1, round(sqrt(n / 2.4))) : 0, R = 0.60, r = 0.37, on = (a, b, d = 0) => { const f = TAU * a - PI / 2, t = TAU * b + PI / 2, q = R + (r + d) * cos(t); return [q * cos(f), q * sin(f), (r + d) * sin(t)]; };
- const spot = ([i, j]) => [j / n, i / m + (j * s) / n], x = ap / (2 * sqrt(p)), col = x < 0 ? mix([0.72, 0.50, 1], [0.24, 0.66, 1], min(1, -1.25 * x)) : mix([0.72, 0.50, 1], [1, 0.58, 0.26], min(1, 1.25 * x)); // (the colour is a_p / 2 sqrt p)
+ const spot = ([i, j]) => [j / n, i / m + (j * s) / n], col = tint(ap, p);
  const normal = (a, b) => { const f = TAU * a - PI / 2, t = TAU * b + PI / 2; return [cos(t) * cos(f), cos(t) * sin(f), sin(t)]; };
  return { on, normal, spot, col, glass: [sheet(112, 48, (a, b) => [on(a, b), normal(a, b), dim(col, 0.8)])], places: Array.from({ length: m * n }, (_, k) => spot([floor(k / n), k % n])) };
 }

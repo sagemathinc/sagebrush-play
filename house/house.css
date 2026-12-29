@@ -15,6 +15,8 @@ header button{pointer-events:auto}
 #say{position:fixed;left:0;right:0;bottom:0;padding:34px max(80px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none;background:linear-gradient(#07081300,#070813c0)}
 #say p{margin:0 0 6px;font-size:18px;line-height:1.35;white-space:nowrap;color:var(--ink);text-shadow:0 0 6px #070813,0 0 3px #070813}
 #say math{math-style:normal}
+mi.slant{font-style:italic}
+.short{display:inline-block;max-width:100%}
 .none{display:none}
 #mode{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;background:#0c0f26c0;border:1px solid var(--line);color:var(--ink)}
 #mode svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
